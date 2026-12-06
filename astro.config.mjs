@@ -15,5 +15,5 @@ export default defineConfig({
   vite: {
     plugins: [tailwindcss()],
   },
-  integrations: [sitemap({ filter: (stranka) => !stranka.endsWith('/og/') })],
+  integrations: [sitemap({ filter: (stranka) => !stranka.endsWith('/og/') && !stranka.includes('/yt/') })],
 });

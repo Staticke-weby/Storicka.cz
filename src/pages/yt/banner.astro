@@ -1,0 +1,64 @@
+---
+/**
+ * Předloha hlavního obrázku (banneru) YouTube kanálu, 2560×1440.
+ * Vše důležité je v bezpečné zóně 1546×423 uprostřed (ta je vidět na mobilu i počítači);
+ * zbytek plochy uvidí jen televize. Mimo sitemapu, noindex.
+ * Vykreslení: viz scripts/og/vykreslit.mjs → grafika/youtube/banner.png
+ */
+import '../../styles/global.css';
+import { ZNACKA, CENY } from '../../lib/site.mjs';
+const web = ZNACKA.web.replace(/^https?:\/\//, '');
+---
+
+<!doctype html>
+<html lang="cs">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>YouTube banner – Storíčka.cz</title>
+    <style>
+      html, body { margin: 0; width: 2560px; height: 1440px; overflow: hidden; background: var(--color-black); }
+      body::after { display: none; }
+      .plocha {
+        position: relative; width: 2560px; height: 1440px; overflow: hidden;
+        background:
+          radial-gradient(1100px 520px at 72% 42%, rgb(255 181 71 / 0.12), transparent 70%),
+          radial-gradient(1000px 520px at 22% 64%, rgb(255 59 47 / 0.14), transparent 70%),
+          var(--color-black);
+      }
+      /* bezpečná zóna 1546×423 */
+      .zona { position: absolute; left: 507px; top: 508px; width: 1546px; height: 424px; }
+      .roh { position: absolute; width: 56px; height: 56px; border: 0 solid rgb(244 241 234 / 0.4); }
+      .roh--lh { left: 0; top: 0; border-left-width: 3px; border-top-width: 3px; }
+      .roh--ph { right: 0; top: 0; border-right-width: 3px; border-top-width: 3px; }
+      .roh--ld { left: 0; bottom: 0; border-left-width: 3px; border-bottom-width: 3px; }
+      .roh--pd { right: 0; bottom: 0; border-right-width: 3px; border-bottom-width: 3px; }
+      .obsah { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+      .rec { display: flex; align-items: center; gap: 16px; font-family: var(--font-mono); font-size: 26px; letter-spacing: 0.16em; color: var(--color-muted); text-transform: uppercase; }
+      .rec b { color: var(--color-ink); font-weight: 600; }
+      .rec i { width: 18px; height: 18px; border-radius: 99px; background: var(--color-rec); box-shadow: 0 0 22px var(--color-rec); }
+      h1 { margin: 26px 0 0; font-size: 176px; line-height: 0.9; white-space: nowrap; }
+      h1 .cervena { color: var(--color-rec); }
+      .pod { margin-top: 34px; display: flex; align-items: center; gap: 22px; font-size: 34px; color: var(--color-ink-2); }
+      .pod i { width: 9px; height: 9px; border-radius: 99px; background: var(--color-rec); }
+      .pod b { color: var(--color-amber); font-weight: 600; }
+      /* jen na široké ploše (počítač / TV): popisky hledáčku po stranách */
+      .hud { position: absolute; top: 50%; transform: translateY(-50%); font-family: var(--font-mono); font-size: 24px; letter-spacing: 0.16em; text-transform: uppercase; color: rgb(244 241 234 / 0.32); }
+      .hud--l { left: 230px; } .hud--p { right: 230px; text-align: right; }
+    </style>
+  </head>
+  <body>
+    <div class="plocha">
+      <span class="hud hud--l">9 : 16 · ~{CENY.delkaVidea}</span>
+      <span class="hud hud--p">Série · díl 1</span>
+      <div class="zona">
+        <i class="roh roh--lh"></i><i class="roh roh--ph"></i><i class="roh roh--ld"></i><i class="roh roh--pd"></i>
+        <div class="obsah">
+          <p class="rec"><i></i><b>REC</b> Storíčka.cz</p>
+          <h1 class="display">Příběhy <span class="cervena">prodávají.</span></h1>
+          <p class="pod">Krátká příběhová videa pro firmy <i></i> Reels · TikTok · Shorts <i></i> <b>{web}</b></p>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

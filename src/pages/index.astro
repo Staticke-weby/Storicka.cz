@@ -1,50 +1,22 @@
 ---
 import Base from '../layouts/Base.astro';
-import Klip from '../components/Klip.astro';
-import type { MotivNazev } from '../components/Motiv.astro';
 import Ukazka from '../components/Ukazka.astro';
 import Poptavka from '../components/Poptavka.astro';
-import { CENY, PROFILY, PRISPEVKY, YOUTUBE, cenaZaVideo, kc } from '../lib/site.mjs';
+import { CENY, PROFILY, PRISPEVKY, cenaZaVideo, kc } from '../lib/site.mjs';
 import { nactiShorts } from '../lib/shorts.mjs';
 
 // Skutečné shorts z kanálu (stažené při buildu). Ukázky: ručně vybrané PRISPEVKY mají přednost.
 const shorts = nactiShorts();
 const ukazky = PRISPEVKY.length > 0 ? PRISPEVKY : shorts.slice(0, 8);
-// Stěna v úvodu ze skutečných videí, jakmile jich je dost; jinak ilustrační klipy.
-const zedZeShorts = shorts.length >= YOUTUBE.minimumProUvod
-  ? Array.from({ length: 5 }, (_, i) => Array.from({ length: 3 }, (_, k) => shorts[(i + 5 * k) % shorts.length]))
-  : null;
-
-type Scena = 'jantar' | 'noc' | 'karmin' | 'mata' | 'fialka' | 'led';
-type T3 = [string, string, string];
-
-// Stěna klipů v úvodu: 5 sloupců, každý se pomalu posouvá (obsah sloupce je 2× za sebou kvůli plynulé smyčce).
-const zed: { scena: Scena; ucet: string; motiv: MotivNazev; titulky: T3 }[][] = [
-  [
-    { scena: 'jantar', ucet: 'pekarna.u.mlyna', motiv: 'mesto', titulky: ['Ve 3:40 ještě celé město <em>spí</em>.', 'Jen u nás se svítí.', 'Recept má <em>80 let</em>.'] },
-    { scena: 'noc', ucet: 'autoservis.rychta', motiv: 'silnice', titulky: ['Volal v neděli <em>v noci</em>.', 'Auto stálo na dálnici.', 'Ráno už jel dál.'] },
-    { scena: 'led', ucet: 'hotel.pod.lesem', motiv: 'okna', titulky: ['Pokoj č. 7 má <em>tajemství</em>.', 'Host ho objevil ve 2 ráno.', 'Pokračování zítra →'] },
-  ],
-  [
-    { scena: 'karmin', ucet: 'studio.pohyb', motiv: 'puls', titulky: ['„Do schodů jsem chodila <em>se strachem</em>.“', 'Pak přišel první trénink.', 'Dnes běhá <em>10 km</em>.'] },
-    { scena: 'mata', ucet: 'zahradnictvi.lipa', motiv: 'zahrada', titulky: ['Zahrada, kterou všichni <em>vzdali</em>.', 'Tři víkendy práce.', 'A teď se podívejte.'] },
-    { scena: 'jantar', ucet: 'pivovar.mlyn', motiv: 'pivo', titulky: ['První várka <em>nevyšla</em>.', 'Ani druhá.', 'Třetí mají dodnes.'] },
-  ],
-  [
-    { scena: 'fialka', ucet: 'kavarna.roh', motiv: 'kava', titulky: ['Kdo vlastně peče vaše <em>croissanty</em>?', 'Seznamte se s Pavlou.', 'Začíná ve 4 ráno.'] },
-    { scena: 'led', ucet: 'cestovka.sever', motiv: 'hory', titulky: ['Plánovali to <em>20 let</em>.', 'Pak jim někdo řekl: teď.', 'Díl 2 zítra →'] },
-    { scena: 'karmin', ucet: 'salon.vlasy', motiv: 'jiskry', titulky: ['„Udělejte se mnou <em>cokoliv</em>.“', 'Tak jsme to udělali.', 'Reakce na konci ↓'] },
-  ],
-  [
-    { scena: 'noc', ucet: 'vinarstvi.k', motiv: 'dest', titulky: ['Sklizeň začne zítra.', 'Jenže <em>prší</em>.', 'Co teď?'] },
-    { scena: 'jantar', ucet: 'truhlarstvi.dub', motiv: 'piliny', titulky: ['Stůl po <em>dědovi</em>.', 'Nikdo ho nechtěl vyhodit.', 'Tak dostal druhý život.'] },
-    { scena: 'fialka', ucet: 'detsky.koutek', motiv: 'balonky', titulky: ['Proč Matýsek <em>nechtěl</em> domů?', 'Odpověď vás pobaví.', 'Díl 2 zítra →'] },
-  ],
-  [
-    { scena: 'mata', ucet: 'servis.kola', motiv: 'kolo', titulky: ['Kolo, které 10 let stálo <em>ve sklepě</em>.', 'Jeden den v dílně.', '<em>Teď.</em>'] },
-    { scena: 'karmin', ucet: 'kvetiny.ema', motiv: 'okvetni', titulky: ['Kytice pro někoho, kdo <em>neví</em>…', '…že ji dnes dostane.', 'Příběh paní Věry.'] },
-    { scena: 'noc', ucet: 'optika.jas', motiv: 'ostrost', titulky: ['Poprvé po letech viděla <em>ostře</em>.', 'Tohle byla její první věta.', 'Celý příběh ↓'] },
-  ],
+// Úvod: ukázka stránky scénáře (ilustrační — prodáváme příběh, ne techniku).
+const scenar = [
+  { typ: 'hlavicka', t: '1. INT. PEKÁRNA U MLÝNA – NOC' },
+  { typ: 'deni', t: '3:40. Celé město spí. Jen v jednom okně se svítí. Ruce v mouce, trouba se rozpaluje.' },
+  { typ: 'postava', t: 'PEKAŘ (mimo obraz)' },
+  { typ: 'replika', t: 'Recept je po dědovi. Osmdesát let ho nikdo nezměnil.' },
+  { typ: 'hlavicka', t: '2. EXT. PŘED PEKÁRNOU – RÁNO' },
+  { typ: 'deni', t: '7:15. Fronta až na chodník. Malá holka drží v ruce první rohlík.' },
+  { typ: 'titulek', t: 'Zítra vám prozradíme, co do něj dáváme.' },
 ];
 
 const proc = [
@@ -87,46 +59,39 @@ const balicky = CENY.balicky;
   title="Storíčka.cz – Příběhy prodávají | Příběhová videa na sociální sítě"
   description="Vytváříme příběhová stories videa pro Instagram, TikTok, Facebook i YouTube Shorts z minima podkladů. 3 videa za 3 000 Kč, 10 videí na měsíc za 5 000 Kč."
 >
-  <!-- ============ ÚVOD: stěna klipů ============ -->
-  <section class="hero relative isolate flex min-h-[100svh] items-end overflow-hidden pt-(--header-h)">
-    <div class="zed" aria-hidden="true">
-      {
-        zedZeShorts
-          ? zedZeShorts.map((sloupec, i) => (
-              <div class="zed__sloupec" style={`--rychlost:${[150, 180, 165, 195, 170][i]}s; --smer:${i % 2 ? 'reverse' : 'normal'}`}>
-                {[...sloupec, ...sloupec].map((v) => (
-                  <figure class="klip klip--klid klip--foto" style="--w: 100%">
-                    <img src={v.nahled} alt="" width="360" height="640" decoding="async" />
-                    <div class="klip__titulky"><p><span class="titulek">{v.nazev}</span></p></div>
-                  </figure>
-                ))}
-              </div>
-            ))
-          : zed.map((sloupec, i) => (
-              <div class="zed__sloupec" style={`--rychlost:${[150, 180, 165, 195, 170][i]}s; --smer:${i % 2 ? 'reverse' : 'normal'}`}>
-                {[...sloupec, ...sloupec].map((k, j) => (
-                  <Klip scena={k.scena} ucet={k.ucet} motiv={k.motiv} titulky={k.titulky} style="--w: 100%" delka={8 + ((i + j) % 4)} aktualni={(i + j) % 3} klid />
-                ))}
-              </div>
-            ))
-      }
+  <!-- ============ ÚVOD: hledáček kamery + stránka scénáře ============ -->
+  <section class="hero relative isolate flex min-h-[100svh] items-center overflow-hidden pt-(--header-h)">
+    <div class="hledacek" aria-hidden="true">
+      <i class="roh roh--lh"></i><i class="roh roh--ph"></i><i class="roh roh--ld"></i><i class="roh roh--pd"></i>
+      <span class="hud hud--ph">9 : 16 · ~{CENY.delkaVidea}</span>
+      <span class="hud hud--ld">Série · díl 1/10</span>
+      <span class="hud hud--pd">Take 01</span>
     </div>
 
-    <div class="wrap relative pb-14 md:pb-20">
-      <p class="scena"><b>REC</b> <span id="casovy-kod">00:00:00:00</span></p>
-      <h1 class="display h-xxl mt-6">
-        Příběhy<br /><span class="rec">prodávají.</span>
-      </h1>
-      <div class="mt-8 grid gap-10 lg:grid-cols-[1.1fr_1fr] lg:items-end">
-        <p class="lead max-w-xl">
+    <div class="wrap relative grid w-full gap-14 py-16 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
+      <div>
+        <p class="scena"><b>REC</b> <span id="casovy-kod">00:00:00:00</span></p>
+        <h1 class="display h-xxl mt-6">
+          Příběhy<br /><span class="rec">prodávají.</span>
+        </h1>
+        <p class="lead mt-8 max-w-xl">
           Lidé si nepamatují slevy. Pamatují si příběhy. Vytvoříme vám sérii krátkých videí pro sociální sítě,
           která zákazníky zastaví při scrollování a dovedou až k nákupu či požadované akci.
         </p>
-        <div class="flex flex-wrap gap-3 lg:justify-end">
+        <div class="mt-10 flex flex-wrap gap-3">
           <a href="#poptavka" class="btn btn-rec">Chci příběhy pro svou firmu</a>
           <a href="#balicky" class="btn btn-line">Od {kc(cenaZaVideo(balicky[1]))} za video</a>
         </div>
       </div>
+
+      <figure class="scenar" aria-label="Ilustrační ukázka scénáře">
+        <figcaption class="scenar__hlava">
+          <span>Scénář · ilustrační</span><span>Str. 1</span>
+        </figcaption>
+        <div class="scenar__text">
+          {scenar.map((r) => <p class={`sc-${r.typ}`}>{r.typ === 'titulek' ? <span class="titulek">{r.t}</span> : r.t}</p>)}
+        </div>
+      </figure>
     </div>
   </section>
 
@@ -385,24 +350,44 @@ const balicky = CENY.balicky;
 </script>
 
 <style>
-  /* ----- úvod: stěna klipů ----- */
-  .zed {
-    position: absolute; inset: 0; z-index: -1;
-    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1rem; padding-inline: 1rem;
-    transform: rotate(-6deg) scale(1.25); transform-origin: 70% 40%;
-    opacity: 0.42;
-  }
-  .zed__sloupec { display: grid; gap: 1rem; align-content: start; will-change: transform; animation: posun var(--rychlost) linear infinite; animation-direction: var(--smer); }
-  @keyframes posun { to { transform: translateY(-50%); } }
-  .hero::before {
+  /* ----- úvod: hledáček kamery ----- */
+  .hero::before { /* světlo projektoru */
     content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
     background:
-      linear-gradient(to top, var(--color-black) 6%, rgb(9 9 10 / 0.8) 40%, rgb(9 9 10 / 0.1) 85%),
-      linear-gradient(to right, rgb(9 9 10 / 0.97) 0%, rgb(9 9 10 / 0.85) 38%, rgb(9 9 10 / 0.15) 75%, rgb(9 9 10 / 0.05));
+      radial-gradient(60rem 40rem at 78% 30%, rgb(255 181 71 / 0.10), transparent 70%),
+      radial-gradient(50rem 36rem at 10% 100%, rgb(255 59 47 / 0.10), transparent 70%);
   }
-  @media (max-width: 767px) {
-    .zed { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .zed__sloupec:nth-child(n + 4) { display: none; }
+  .hledacek { position: absolute; inset: calc(var(--header-h) + 0.5rem) clamp(0.75rem, 2.5vw, 2rem) clamp(0.75rem, 2.5vw, 2rem); z-index: -1; pointer-events: none; }
+  .roh { position: absolute; width: clamp(1.5rem, 3vw, 2.75rem); aspect-ratio: 1; border: 0 solid rgb(244 241 234 / 0.35); }
+  .roh--lh { left: 0; top: 0; border-left-width: 2px; border-top-width: 2px; }
+  .roh--ph { right: 0; top: 0; border-right-width: 2px; border-top-width: 2px; }
+  .roh--ld { left: 0; bottom: 0; border-left-width: 2px; border-bottom-width: 2px; }
+  .roh--pd { right: 0; bottom: 0; border-right-width: 2px; border-bottom-width: 2px; }
+  .hud { position: absolute; font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase; color: rgb(244 241 234 / 0.45); }
+  .hud--ph { right: 3.5rem; top: 0.9rem; }
+  .hud--ld { left: 3.5rem; bottom: 0.9rem; }
+  .hud--pd { right: 3.5rem; bottom: 0.9rem; }
+
+  /* ----- úvod: stránka scénáře ----- */
+  .scenar {
+    position: relative; max-width: 30rem; justify-self: end;
+    border: 1px solid var(--color-line); border-radius: 1.25rem; background: var(--color-screen);
+    box-shadow: 0 40px 80px -30px rgb(0 0 0 / 0.8);
+  }
+  .scenar__hlava {
+    display: flex; justify-content: space-between; padding: 0.9rem 1.4rem; border-bottom: 1px solid var(--color-line);
+    font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-muted);
+  }
+  .scenar__text { padding: 1.6rem 1.6rem 1.9rem; font-family: var(--font-mono); font-size: 0.86rem; line-height: 1.6; color: var(--color-ink-2); }
+  .scenar__text p + p { margin-top: 0.85rem; }
+  .scenar__text .sc-hlavicka { color: var(--color-ink); font-weight: 600; letter-spacing: 0.04em; }
+  .scenar__text .sc-hlavicka:not(:first-child) { margin-top: 1.6rem; }
+  .scenar__text .sc-postava { margin-left: 30%; margin-bottom: -0.6rem; color: var(--color-ink); letter-spacing: 0.06em; }
+  .scenar__text .sc-replika { margin-inline: 14% 8%; }
+  .scenar__text .sc-titulek { margin-top: 1.6rem; text-align: center; font-family: var(--font-sans); font-size: 1rem; }
+  @media (max-width: 1023px) {
+    .scenar { justify-self: start; }
+    .hud--ld, .hud--pd { display: none; }
   }
 
   /* ----- pás sítí ----- */

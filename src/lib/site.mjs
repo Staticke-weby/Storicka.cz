@@ -35,10 +35,8 @@ export const PROFILY = [
 // Když je prázdné, skript zkusí ID zjistit z adresy kanálu v PROFILY.
 export const YOUTUBE = {
   kanalId: '',
-  /** Kolik nejnovějších shorts se načte (úvod jich použije až 15, Ukázky 8). */
-  pocet: 15,
-  /** Od kolika shorts se stěna v úvodu postaví ze skutečných videí místo ilustrací. */
-  minimumProUvod: 6,
+  /** Kolik nejnovějších shorts se načte (Ukázky jich ukážou 8). */
+  pocet: 8,
 };
 
 // Ukázková videa na webu = odkazy na konkrétní příspěvky na našich profilech.

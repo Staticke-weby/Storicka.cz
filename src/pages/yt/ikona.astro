@@ -1,0 +1,31 @@
+---
+/**
+ * Předloha ikony (profilového obrázku) YouTube kanálu, 800×800. YouTube ji ořízne do kruhu,
+ * proto je značka uprostřed s rezervou. Mimo sitemapu, noindex.
+ * Vykreslení: viz scripts/og/vykreslit.mjs → grafika/youtube/ikona.png
+ */
+import '../../styles/global.css';
+---
+
+<!doctype html>
+<html lang="cs">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>YouTube ikona – Storíčka.cz</title>
+    <style>
+      html, body { margin: 0; width: 800px; height: 800px; overflow: hidden; background: var(--color-black); }
+      body::after { display: none; }
+      .ikona {
+        position: relative; width: 800px; height: 800px; display: grid; place-items: center;
+        background: radial-gradient(420px 420px at 50% 55%, rgb(255 59 47 / 0.16), transparent 70%), var(--color-black);
+      }
+      .znak { display: flex; align-items: flex-end; gap: 22px; transform: translate(14px, 6px); }
+      .znak span { font-family: var(--font-display); font-weight: 800; font-stretch: 75%; font-size: 520px; line-height: 0.74; color: var(--color-ink); }
+      .znak i { width: 104px; height: 104px; margin-bottom: 2px; border-radius: 99px; background: var(--color-rec); box-shadow: 0 0 70px rgb(255 59 47 / 0.7); }
+    </style>
+  </head>
+  <body>
+    <div class="ikona"><div class="znak"><span>S</span><i></i></div></div>
+  </body>
+</html>
