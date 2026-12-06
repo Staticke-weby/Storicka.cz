@@ -1,0 +1,53 @@
+---
+/**
+ * Předloha obrázku pro sdílení (1200×630) ze skutečných klipů webu.
+ * Není v sitemapě a má noindex. Vykreslení: npm run build, npx astro preview --port 4322, node scripts/og/vykreslit.mjs
+ */
+import '../styles/global.css';
+import Klip from '../components/Klip.astro';
+import type { MotivNazev } from '../components/Motiv.astro';
+
+type K = { scena: 'jantar' | 'noc' | 'karmin' | 'mata' | 'fialka' | 'led'; motiv: MotivNazev; t: [string, string, string] };
+const klipy: K[] = [
+  { scena: 'jantar', motiv: 'pekarna', t: ['Recept má <em>80 let</em>.', '', ''] },
+  { scena: 'noc', motiv: 'dest', t: ['Sklizeň začne zítra. Jenže <em>prší</em>.', '', ''] },
+  { scena: 'mata', motiv: 'kolo', t: ['Jeden den v dílně. <em>Teď.</em>', '', ''] },
+  { scena: 'fialka', motiv: 'kava', t: ['Kdo peče vaše <em>croissanty</em>?', '', ''] },
+];
+---
+
+<!doctype html>
+<html lang="cs">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>OG – Storíčka.cz</title>
+    <style>
+      html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
+      body::after { display: none; }
+      .og { position: relative; width: 1200px; height: 630px; background: var(--color-black); overflow: hidden; }
+      .rada { position: absolute; right: 50px; top: 50%; display: flex; gap: 22px; transform: translateY(-50%) rotate(-4deg); }
+      .rada > :nth-child(even) { margin-top: 70px; }
+      .clona { position: absolute; inset: 0; background: linear-gradient(to right, #09090a 28%, rgb(9 9 10 / 0.55) 42%, transparent 56%); }
+      .txt { position: absolute; left: 70px; bottom: 70px; }
+      .logo { position: absolute; left: 70px; top: 60px; display: flex; align-items: center; gap: 12px; font-family: var(--font-display); font-weight: 780; font-stretch: 75%; text-transform: uppercase; font-size: 36px; color: var(--color-ink); }
+      .logo i { width: 16px; height: 16px; border-radius: 99px; background: var(--color-rec); box-shadow: 0 0 16px var(--color-rec); }
+      .logo em { font-style: normal; color: var(--color-muted); }
+      h1 { font-size: 150px; margin: 22px 0 0; }
+      .og :global(.klip__titulky p:first-child) { animation: none; opacity: 1; }
+    </style>
+  </head>
+  <body>
+    <div class="og">
+      <div class="rada">
+        {klipy.map((k) => <Klip scena={k.scena} motiv={k.motiv} titulky={k.t} ucet="vase.firma" style="--w: 205px" delka={30} aktualni={1} />)}
+      </div>
+      <div class="clona"></div>
+      <div class="logo"><i></i><span>Storíčka<em>.cz</em></span></div>
+      <div class="txt">
+        <p class="scena"><b>REC</b> 00:00:30:00 · Příběhová videa pro sociální sítě</p>
+        <h1 class="display">Příběhy<br /><span class="rec">prodávají.</span></h1>
+      </div>
+    </div>
+  </body>
+</html>

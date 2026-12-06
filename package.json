@@ -1,0 +1,25 @@
+{
+  "name": "storicka-cz",
+  "type": "module",
+  "version": "0.0.1",
+  "private": true,
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "node scripts/youtube-shorts.mjs && astro dev",
+    "build": "node scripts/youtube-shorts.mjs && astro build",
+    "preview": "astro preview",
+    "shorts": "node scripts/youtube-shorts.mjs",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.7",
+    "@fontsource-variable/bricolage-grotesque": "^5.3.0",
+    "@fontsource-variable/inter-tight": "^5.3.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.4.14",
+    "sharp": "^0.35.6",
+    "tailwindcss": "^4.3.5"
+  }
+}

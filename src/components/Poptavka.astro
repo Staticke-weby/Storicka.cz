@@ -1,0 +1,182 @@
+---
+/**
+ * Poptávkový formulář. Web je statický (GitHub Pages, bez serveru) a poptávky nemají procházet
+ * cizí službou (rozhodnutí uživatele 2026-12-04). Formulář proto složí e-mail a:
+ *  1) otevře ho v poštovním programu návštěvníka (mailto:),
+ *  2) zároveň nabídne odeslání přes Gmail / Outlook.com v prohlížeči a zkopírování textu —
+ *     pro ty, kdo poštovní program nemají (mailto: by se jim neotevřelo nic).
+ */
+import { CENY, KONTAKT, kc, telOdkaz } from '../lib/site.mjs';
+
+const site = ['Instagram', 'TikTok', 'Facebook', 'YouTube Shorts', 'LinkedIn'];
+---
+
+<section id="poptavka" class="section relative overflow-hidden">
+  <div class="zare" aria-hidden="true"></div>
+  <div class="wrap relative grid gap-14 lg:grid-cols-[1fr_1.3fr]">
+    <div class="reveal">
+      <p class="scena"><b>Scéna 06</b> Poptávka</p>
+      <h2 class="display h-xl mt-6">Začněme <span class="rec">váš příběh.</span></h2>
+      <p class="lead mt-6">
+        Napište pár vět o tom, co děláte a co chcete prodávat. Ozveme se s návrhem, jak by mohla vypadat vaše
+        první série.
+      </p>
+      <div class="mt-12 space-y-3">
+        <p class="font-mono text-xs tracking-[0.14em] text-muted uppercase">Raději napřímo</p>
+        <p><a href={`mailto:${KONTAKT.email}`} class="display normal-case text-[clamp(1.6rem,1.2rem+1.5vw,2.6rem)] hover:text-amber">{KONTAKT.email}</a></p>
+        <p><a href={telOdkaz()} class="display text-[clamp(1.8rem,1.3rem+1.6vw,2.8rem)] hover:text-amber">{KONTAKT.telefon}</a></p>
+      </div>
+    </div>
+
+    <div class="reveal">
+      <form id="poptavka-form" class="rounded-[1.5rem] border border-line bg-screen p-6 md:p-10" novalidate>
+        <div class="grid gap-5 sm:grid-cols-2">
+          <div class="field">
+            <label for="f-jmeno">Jméno a příjmení</label>
+            <input id="f-jmeno" name="jmeno" class="input" autocomplete="name" required />
+          </div>
+          <div class="field">
+            <label for="f-firma">Firma <span class="hint">(nepovinné)</span></label>
+            <input id="f-firma" name="firma" class="input" autocomplete="organization" />
+          </div>
+          <div class="field">
+            <label for="f-email">E-mail</label>
+            <input id="f-email" name="email" type="email" class="input" autocomplete="email" required />
+          </div>
+          <div class="field">
+            <label for="f-tel">Telefon <span class="hint">(nepovinné)</span></label>
+            <input id="f-tel" name="telefon" type="tel" class="input" autocomplete="tel" />
+          </div>
+        </div>
+
+        <fieldset class="field mt-6">
+          <legend>Balíček</legend>
+          <div class="flex flex-wrap gap-2.5">
+            {
+              CENY.balicky.map((b, i) => (
+                <label class="chip">
+                  <input type="radio" name="balicek" value={`${b.nazev} (${b.videi} videí, ${kc(b.cena)} ${CENY.dph})`} data-id={b.id} checked={i === CENY.balicky.length - 1} />
+                  <span>{b.nazev} · {b.videi} videí</span>
+                </label>
+              ))
+            }
+            <label class="chip">
+              <input type="radio" name="balicek" value="Zatím nevím, poraďte mi" data-id="nevim" />
+              <span>Zatím nevím</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset class="field mt-6">
+          <legend>Kde chcete videa zveřejňovat <span class="hint">(nepovinné)</span></legend>
+          <div class="flex flex-wrap gap-2.5">
+            {site.map((s) => (
+              <label class="chip">
+                <input type="checkbox" name="site" value={s} />
+                <span>{s}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <div class="field mt-6">
+          <label for="f-web">Web nebo profil <span class="hint">(nepovinné)</span></label>
+          <input id="f-web" name="web" class="input" placeholder="https://" inputmode="url" />
+        </div>
+
+        <div class="field mt-6">
+          <label for="f-zprava">O čem by měly vaše příběhy být?</label>
+          <textarea id="f-zprava" name="zprava" class="input" required placeholder="Co děláte, co chcete propagovat a komu…"></textarea>
+        </div>
+
+        <p id="f-chyba" class="mt-4 hidden rounded-lg border border-rec/40 bg-rec/10 px-4 py-3 text-sm" role="alert"></p>
+
+        <button type="submit" class="btn btn-rec mt-7 w-full sm:w-auto">Odeslat poptávku</button>
+        <p class="mt-4 text-sm text-muted">
+          Otevře se vám e-mail s vyplněnou zprávou, stačí ho odeslat. Údaje použijeme jen k odpovědi na poptávku,
+          více v <a href="/ochrana-osobnich-udaju/" class="underline hover:text-ink">zásadách ochrany osobních údajů</a>.
+        </p>
+      </form>
+
+      <!-- Po odeslání: náhradní cesty pro webovou poštu -->
+      <div id="f-dalsi" class="mt-5 hidden rounded-[1.5rem] border border-amber/40 bg-amber/5 p-6 md:p-8" role="status" tabindex="-1">
+        <p class="font-semibold">Neotevřel se vám e-mail?</p>
+        <p class="mt-1 text-sm text-ink-2">Pošlete stejnou zprávu přes webovou poštu, nebo ji zkopírujte a pošlete na {KONTAKT.email}.</p>
+        <div class="mt-5 flex flex-wrap gap-2.5">
+          <a id="f-gmail" class="btn btn-light min-h-[2.75rem] px-5 py-2 text-sm" target="_blank" rel="noopener">Odeslat přes Gmail</a>
+          <a id="f-outlook" class="btn btn-line min-h-[2.75rem] px-5 py-2 text-sm" target="_blank" rel="noopener">Odeslat přes Outlook.com</a>
+          <button id="f-kopirovat" type="button" class="btn btn-line min-h-[2.75rem] px-5 py-2 text-sm">Zkopírovat text</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .zare { position: absolute; left: 50%; top: 40%; width: 70rem; height: 40rem; transform: translate(-50%, -50%); background: radial-gradient(closest-side, rgb(255 59 47 / 0.16), transparent); pointer-events: none; }
+</style>
+
+<script define:vars={{ email: KONTAKT.email }}>
+  const form = document.getElementById('poptavka-form');
+  const chyba = document.getElementById('f-chyba');
+  const dalsi = document.getElementById('f-dalsi');
+
+  // Tlačítka u balíčků předvyberou balíček ve formuláři.
+  document.querySelectorAll('[data-balicek]').forEach((a) =>
+    a.addEventListener('click', () => {
+      const r = form.querySelector(`input[name="balicek"][data-id="${a.dataset.balicek}"]`);
+      if (r) r.checked = true;
+    }),
+  );
+
+  let text = '';
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const d = new FormData(form);
+    const v = (k) => (d.get(k) || '').toString().trim();
+    const chybi = [];
+    if (!v('jmeno')) chybi.push('jméno');
+    if (!/^\S+@\S+\.\S+$/.test(v('email'))) chybi.push('platný e-mail');
+    if (!v('zprava')) chybi.push('pár vět o tom, o čem mají příběhy být');
+    if (chybi.length) {
+      chyba.textContent = 'Doplňte prosím: ' + chybi.join(', ') + '.';
+      chyba.classList.remove('hidden');
+      return;
+    }
+    chyba.classList.add('hidden');
+
+    text = [
+      'Dobrý den,',
+      '',
+      'mám zájem o příběhová videa od Storíčka.cz.',
+      '',
+      'Jméno: ' + v('jmeno'),
+      v('firma') ? 'Firma: ' + v('firma') : null,
+      'E-mail: ' + v('email'),
+      v('telefon') ? 'Telefon: ' + v('telefon') : null,
+      'Balíček: ' + v('balicek'),
+      d.getAll('site').length ? 'Sítě: ' + d.getAll('site').join(', ') : null,
+      v('web') ? 'Web / profil: ' + v('web') : null,
+      '',
+      'O čem by měly příběhy být:',
+      v('zprava'),
+    ].filter((r) => r !== null).join('\n');
+
+    const predmet = 'Poptávka videí – ' + (v('firma') || v('jmeno'));
+    const s = encodeURIComponent(predmet), b = encodeURIComponent(text), to = encodeURIComponent(email);
+    document.getElementById('f-gmail').href = `https://mail.google.com/mail/?view=cm&fs=1&to=${to}&su=${s}&body=${b}`;
+    document.getElementById('f-outlook').href = `https://outlook.live.com/mail/0/deeplink/compose?to=${to}&subject=${s}&body=${b}`;
+    dalsi.classList.remove('hidden');
+    dalsi.focus({ preventScroll: true });
+    location.href = `mailto:${email}?subject=${s}&body=${b}`;
+  });
+
+  document.getElementById('f-kopirovat').addEventListener('click', async (e) => {
+    try {
+      await navigator.clipboard.writeText(`Komu: ${email}\n\n${text}`);
+      e.currentTarget.textContent = 'Zkopírováno ✓';
+    } catch {
+      e.currentTarget.textContent = 'Kopírování se nepovedlo';
+    }
+  });
+</script>

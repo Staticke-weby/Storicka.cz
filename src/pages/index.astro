@@ -1,0 +1,483 @@
+---
+import Base from '../layouts/Base.astro';
+import Klip from '../components/Klip.astro';
+import type { MotivNazev } from '../components/Motiv.astro';
+import Ukazka from '../components/Ukazka.astro';
+import Poptavka from '../components/Poptavka.astro';
+import { CENY, PROFILY, PRISPEVKY, YOUTUBE, cenaZaVideo, kc } from '../lib/site.mjs';
+import { nactiShorts } from '../lib/shorts.mjs';
+
+// Skutečné shorts z kanálu (stažené při buildu). Ukázky: ručně vybrané PRISPEVKY mají přednost.
+const shorts = nactiShorts();
+const ukazky = PRISPEVKY.length > 0 ? PRISPEVKY : shorts.slice(0, 8);
+// Stěna v úvodu ze skutečných videí, jakmile jich je dost; jinak ilustrační klipy.
+const zedZeShorts = shorts.length >= YOUTUBE.minimumProUvod
+  ? Array.from({ length: 5 }, (_, i) => Array.from({ length: 3 }, (_, k) => shorts[(i + 5 * k) % shorts.length]))
+  : null;
+
+type Scena = 'jantar' | 'noc' | 'karmin' | 'mata' | 'fialka' | 'led';
+type T3 = [string, string, string];
+
+// Stěna klipů v úvodu: 5 sloupců, každý se pomalu posouvá (obsah sloupce je 2× za sebou kvůli plynulé smyčce).
+const zed: { scena: Scena; ucet: string; motiv: MotivNazev; titulky: T3 }[][] = [
+  [
+    { scena: 'jantar', ucet: 'pekarna.u.mlyna', motiv: 'mesto', titulky: ['Ve 3:40 ještě celé město <em>spí</em>.', 'Jen u nás se svítí.', 'Recept má <em>80 let</em>.'] },
+    { scena: 'noc', ucet: 'autoservis.rychta', motiv: 'silnice', titulky: ['Volal v neděli <em>v noci</em>.', 'Auto stálo na dálnici.', 'Ráno už jel dál.'] },
+    { scena: 'led', ucet: 'hotel.pod.lesem', motiv: 'okna', titulky: ['Pokoj č. 7 má <em>tajemství</em>.', 'Host ho objevil ve 2 ráno.', 'Pokračování zítra →'] },
+  ],
+  [
+    { scena: 'karmin', ucet: 'studio.pohyb', motiv: 'puls', titulky: ['„Do schodů jsem chodila <em>se strachem</em>.“', 'Pak přišel první trénink.', 'Dnes běhá <em>10 km</em>.'] },
+    { scena: 'mata', ucet: 'zahradnictvi.lipa', motiv: 'zahrada', titulky: ['Zahrada, kterou všichni <em>vzdali</em>.', 'Tři víkendy práce.', 'A teď se podívejte.'] },
+    { scena: 'jantar', ucet: 'pivovar.mlyn', motiv: 'pivo', titulky: ['První várka <em>nevyšla</em>.', 'Ani druhá.', 'Třetí mají dodnes.'] },
+  ],
+  [
+    { scena: 'fialka', ucet: 'kavarna.roh', motiv: 'kava', titulky: ['Kdo vlastně peče vaše <em>croissanty</em>?', 'Seznamte se s Pavlou.', 'Začíná ve 4 ráno.'] },
+    { scena: 'led', ucet: 'cestovka.sever', motiv: 'hory', titulky: ['Plánovali to <em>20 let</em>.', 'Pak jim někdo řekl: teď.', 'Díl 2 zítra →'] },
+    { scena: 'karmin', ucet: 'salon.vlasy', motiv: 'jiskry', titulky: ['„Udělejte se mnou <em>cokoliv</em>.“', 'Tak jsme to udělali.', 'Reakce na konci ↓'] },
+  ],
+  [
+    { scena: 'noc', ucet: 'vinarstvi.k', motiv: 'dest', titulky: ['Sklizeň začne zítra.', 'Jenže <em>prší</em>.', 'Co teď?'] },
+    { scena: 'jantar', ucet: 'truhlarstvi.dub', motiv: 'piliny', titulky: ['Stůl po <em>dědovi</em>.', 'Nikdo ho nechtěl vyhodit.', 'Tak dostal druhý život.'] },
+    { scena: 'fialka', ucet: 'detsky.koutek', motiv: 'balonky', titulky: ['Proč Matýsek <em>nechtěl</em> domů?', 'Odpověď vás pobaví.', 'Díl 2 zítra →'] },
+  ],
+  [
+    { scena: 'mata', ucet: 'servis.kola', motiv: 'kolo', titulky: ['Kolo, které 10 let stálo <em>ve sklepě</em>.', 'Jeden den v dílně.', '<em>Teď.</em>'] },
+    { scena: 'karmin', ucet: 'kvetiny.ema', motiv: 'okvetni', titulky: ['Kytice pro někoho, kdo <em>neví</em>…', '…že ji dnes dostane.', 'Příběh paní Věry.'] },
+    { scena: 'noc', ucet: 'optika.jas', motiv: 'ostrost', titulky: ['Poprvé po letech viděla <em>ostře</em>.', 'Tohle byla její první věta.', 'Celý příběh ↓'] },
+  ],
+];
+
+const proc = [
+  { cas: '00:00:03', t: 'Zastaví palec', p: 'Reklamu lidé odscrollují do vteřiny. Příběh, který začíná otázkou nebo napětím, chtějí dokoukat.' },
+  { cas: '00:00:15', t: 'Zůstane v hlavě', p: 'Slevy se zapomenou. Postava, která řeší stejný problém jako váš zákazník, ne.' },
+  { cas: '00:00:30', t: 'Prodá bez křiku', p: 'Produkt v příběhu není reklama, ale rozuzlení. Výzva k akci pak přijde sama.' },
+];
+
+const kroky = [
+  { t: 'Podklady', p: 'Pošlete pár vět o firmě, co chcete prodávat a odkaz na web nebo profil.' },
+  { t: 'Scénář', p: 'Navrhneme příběh celé série: postavy, zápletku, pointu i výzvu k akci. Vy schválíte.' },
+  { t: 'Výroba', p: 'Obraz, hlas, titulky i hudbu připravíme my. Každé video před předáním kontrolujeme.' },
+  { t: 'Premiéra', p: 'Dostanete videa připravená ke zveřejnění. A mezitím chystáme další kapitolu.' },
+];
+
+const soubory = [
+  { typ: 'TXT', n: 'o-nas-par-vet.txt', p: 'Co děláte a pro koho' },
+  { typ: 'TXT', n: 'co-chceme-prodat.txt', p: 'Produkt, služba nebo akce' },
+  { typ: 'URL', n: 'web-nebo-profil.url', p: 'Odkaz, ze kterého pochopíme váš styl' },
+  { typ: 'PNG', n: 'logo.png', p: 'Logo a barvy' },
+  { typ: 'JPG', n: 'fotky/', p: 'Pár fotek, nepovinné' },
+];
+
+
+const otazky = [
+  { q: 'Musím něco natáčet nebo stát před kamerou?', a: 'Ne. Videa vytvoříme z podkladů, které nám pošlete. Pokud chcete použít vlastní fotky nebo záběry, rádi je do příběhu zapracujeme, ale není to podmínka.' },
+  { q: 'Jaké podklady potřebujete?', a: 'Opravdu minimum: pár vět o firmě a o tom, co chcete propagovat, odkaz na web nebo profil a logo. Zbytek doptáme v krátkém hovoru nebo e-mailem.' },
+  { q: 'Pro které sítě jsou videa určená?', a: `Pro všechny, které hrají svislé video: Instagram (Reels a Stories), TikTok, Facebook a YouTube Shorts. Videa mají formát 9 : 16 a v průměru ${CENY.delkaVidea}.` },
+  { q: 'Kdo videa zveřejňuje?', a: 'Vy, na svých profilech. Videa vám předáme jako hotové soubory připravené ke zveřejnění. U měsíční série k nim navrhneme i pořadí a termíny, aby příběh navazoval.' },
+  { q: 'Můžu do videí mluvit?', a: 'Ano. Každý scénář vám pošleme ke schválení ještě před výrobou a ke každému hotovému videu máte jedno kolo připomínek.' },
+  { q: 'Jak je to s označením obsahu vytvořeného AI?', a: 'Sociální sítě mají pro obsah vytvořený nebo upravený AI vlastní pravidla a štítky. U každé série vám řekneme, kdy a jak štítek použít.' },
+  { q: 'Je to předplatné?', a: 'Ne. Objednáváte vždy jeden balíček. Navazující příběh ale funguje nejlépe dlouhodobě, takže na další měsíc se dá plynule navázat.' },
+  { q: 'Proč jsou ceny tak nízké?', a: 'Protože odpadá natáčení, štáb i střih v klasickém studiu. Čas věnujeme tomu, na čem záleží nejvíc: příběhu a kontrole výsledku.' },
+];
+
+const balicky = CENY.balicky;
+---
+
+<Base
+  title="Storíčka.cz – Příběhy prodávají | Příběhová videa na sociální sítě"
+  description="Vytváříme příběhová stories videa pro Instagram, TikTok, Facebook i YouTube Shorts z minima podkladů. 3 videa za 3 000 Kč, 10 videí na měsíc za 5 000 Kč."
+>
+  <!-- ============ ÚVOD: stěna klipů ============ -->
+  <section class="hero relative isolate flex min-h-[100svh] items-end overflow-hidden pt-(--header-h)">
+    <div class="zed" aria-hidden="true">
+      {
+        zedZeShorts
+          ? zedZeShorts.map((sloupec, i) => (
+              <div class="zed__sloupec" style={`--rychlost:${[150, 180, 165, 195, 170][i]}s; --smer:${i % 2 ? 'reverse' : 'normal'}`}>
+                {[...sloupec, ...sloupec].map((v) => (
+                  <figure class="klip klip--klid klip--foto" style="--w: 100%">
+                    <img src={v.nahled} alt="" width="360" height="640" decoding="async" />
+                    <div class="klip__titulky"><p><span class="titulek">{v.nazev}</span></p></div>
+                  </figure>
+                ))}
+              </div>
+            ))
+          : zed.map((sloupec, i) => (
+              <div class="zed__sloupec" style={`--rychlost:${[150, 180, 165, 195, 170][i]}s; --smer:${i % 2 ? 'reverse' : 'normal'}`}>
+                {[...sloupec, ...sloupec].map((k, j) => (
+                  <Klip scena={k.scena} ucet={k.ucet} motiv={k.motiv} titulky={k.titulky} style="--w: 100%" delka={8 + ((i + j) % 4)} aktualni={(i + j) % 3} klid />
+                ))}
+              </div>
+            ))
+      }
+    </div>
+
+    <div class="wrap relative pb-14 md:pb-20">
+      <p class="scena"><b>REC</b> <span id="casovy-kod">00:00:00:00</span></p>
+      <h1 class="display h-xxl mt-6">
+        Příběhy<br /><span class="rec">prodávají.</span>
+      </h1>
+      <div class="mt-8 grid gap-10 lg:grid-cols-[1.1fr_1fr] lg:items-end">
+        <p class="lead max-w-xl">
+          Lidé si nepamatují slevy. Pamatují si příběhy. Vytvoříme vám sérii krátkých videí pro sociální sítě,
+          která zákazníky zastaví při scrollování a dovedou až k nákupu či požadované akci.
+        </p>
+        <div class="flex flex-wrap gap-3 lg:justify-end">
+          <a href="#poptavka" class="btn btn-rec">Chci příběhy pro svou firmu</a>
+          <a href="#balicky" class="btn btn-line">Od {kc(cenaZaVideo(balicky[1]))} za video</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PÁS SÍTÍ ============ -->
+  <div class="pas border-y border-line py-5" aria-hidden="true">
+    <div class="pas__obsah">
+      {[0, 1].map(() => (
+        <span>Instagram Reels <i></i> TikTok <i></i> Stories <i></i> YouTube Shorts <i></i> Facebook <i></i> 9 : 16 <i></i> ~{CENY.delkaVidea} <i></i></span>
+      ))}
+    </div>
+  </div>
+
+  <!-- ============ UKÁZKY ============ -->
+  <section id="ukazky" class="section">
+    <div class="wrap">
+      <div class="grid gap-10 lg:grid-cols-[1.4fr_1fr] lg:items-end">
+        <div class="reveal">
+          <p class="scena"><b>Scéna 01</b> Ukázky</p>
+          <h2 class="display h-xl mt-6">Líbí se vám, co tvoříme? <span class="rec">Uděláme to i&nbsp;vám.</span></h2>
+        </div>
+        <div class="reveal">
+          <p class="lead">
+            Naše videa nejsou ve vitríně. Žijí na našem YouTube kanálu a hledají si diváky samy, stejně jako je
+            budou hledat ta vaše. Když vás některé zastavilo při scrollování, zastaví i vaše zákazníky.
+          </p>
+        </div>
+      </div>
+
+      {
+        ukazky.length > 0 ? (
+          <div class="mt-16 grid grid-cols-2 gap-5 md:grid-cols-4">
+            {ukazky.map((p) => <Ukazka url={p.url} nazev={p.nazev} nahled={'nahled' in p ? p.nahled : undefined} />)}
+          </div>
+        ) : null
+      }
+
+      <!-- Kanál = kde žijí skutečná videa. Bez adresy se ukáže jako „spouštíme". -->
+      {
+        PROFILY.map((p) =>
+          p.url ? (
+            <a href={p.url} target="_blank" rel="noopener" class:list={['kanal reveal', ukazky.length > 0 ? 'mt-10' : 'mt-16']}>
+              <span class="kanal__play" aria-hidden="true" />
+              <span class="min-w-0 flex-1">
+                <span class="block font-mono text-xs tracking-[0.14em] text-muted uppercase">Ukázky naší tvorby</span>
+                <span class="display kanal__nazev mt-2 block">Náš kanál na {p.nazev}</span>
+              </span>
+              <span class="btn btn-rec kanal__btn">Přejít na kanál ↗</span>
+            </a>
+          ) : (
+            <div class:list={['kanal kanal--brzy reveal', ukazky.length > 0 ? 'mt-10' : 'mt-16']}>
+              <span class="kanal__play" aria-hidden="true" />
+              <span class="min-w-0 flex-1">
+                <span class="block font-mono text-xs tracking-[0.14em] text-muted uppercase">Brzy</span>
+                <span class="display kanal__nazev mt-2 block">Náš kanál na {p.nazev}</span>
+              </span>
+              <span class="text-sm text-muted">Kanál právě spouštíme.</span>
+            </div>
+          ),
+        )
+      }
+    </div>
+  </section>
+
+  <!-- ============ PROČ PŘÍBĚH ============ -->
+  <section class="section bg-screen">
+    <div class="wrap">
+      <div class="reveal">
+        <p class="scena"><b>Scéna 02</b> Proč příběh</p>
+        <h2 class="display h-xl mt-6">Reklamu lidé přeskočí. <span class="obrys">Příběh dokoukají.</span></h2>
+      </div>
+      <ol class="mt-16 border-t border-line">
+        {
+          proc.map((b) => (
+            <li class="proc reveal grid gap-4 border-b border-line py-9 md:grid-cols-[10rem_1fr_1.1fr] md:items-baseline md:gap-10">
+              <span class="font-mono text-sm text-rec">{b.cas}</span>
+              <h3 class="display h-md">{b.t}</h3>
+              <p class="text-ink-2">{b.p}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <!-- ============ JAK TO FUNGUJE: střižna ============ -->
+  <section id="jak-to-funguje" class="section">
+    <div class="wrap">
+      <div class="grid gap-10 lg:grid-cols-[1.4fr_1fr] lg:items-end">
+        <div class="reveal">
+          <p class="scena"><b>Scéna 03</b> Jak to funguje</p>
+          <h2 class="display h-xl mt-6">Od pár vět k <span class="rec">hotové sérii.</span></h2>
+        </div>
+        <p class="lead reveal">Nic nenatáčíte, nepíšete ani nestříháte. Řekněte nám, co prodáváte. Příběh, scénář i výrobu obstaráme my.</p>
+      </div>
+
+      <div class="strizna reveal mt-16">
+        <div class="strizna__lista">
+          <span class="flex gap-1.5"><i></i><i></i><i></i></span>
+          <span>storicka_serie_01.prj</span>
+          <span class="text-rec">● REC</span>
+        </div>
+        <div class="grid lg:grid-cols-[17rem_1fr]">
+          <!-- koš s podklady -->
+          <div class="strizna__kos">
+            <p class="font-mono text-[0.7rem] tracking-[0.14em] text-muted uppercase">Co od vás potřebujeme</p>
+            <ul class="mt-4 space-y-2.5">
+              {soubory.map((s) => (
+                <li class="flex items-start gap-3">
+                  <span class="soubor">{s.typ}</span>
+                  <span class="min-w-0">
+                    <span class="block truncate font-mono text-[0.8rem] text-ink">{s.n}</span>
+                    <span class="block text-[0.82rem] text-muted">{s.p}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <p class="mt-5 text-[0.82rem] text-ink-2">To je vše. Zbytek doptáme sami.</p>
+          </div>
+          <!-- časová osa -->
+          <div class="strizna__osa">
+            <div class="pravitko" aria-hidden="true">
+              {['00:00', '00:07', '00:15', '00:22', '00:30'].map((t) => <span>{t}</span>)}
+            </div>
+            <ol class="stopa">
+              {kroky.map((k, i) => (
+                <li class={`klipek klipek-${i + 1}`}>
+                  <span class="font-mono text-[0.7rem] opacity-80">0{i + 1}</span>
+                  <span class="mt-1 block font-semibold">{k.t}</span>
+                </li>
+              ))}
+            </ol>
+            <div class="stopa stopa--zvuk" aria-hidden="true">{Array.from({ length: 64 }, (_, i) => <i style={`--v:${(Math.sin(i * 1.7) * 0.5 + 0.5) * 0.8 + 0.2}`} />)}</div>
+            <div class="hlava" aria-hidden="true"></div>
+          </div>
+        </div>
+      </div>
+
+      <ol class="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+        {kroky.map((k, i) => (
+          <li class="reveal" style={`transition-delay:${i * 80}ms`}>
+            <p class="font-mono text-sm text-rec">0{i + 1}</p>
+            <h3 class="display h-md mt-2">{k.t}</h3>
+            <p class="mt-3 text-ink-2">{k.p}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- ============ CENÍK ============ -->
+  <section id="balicky" class="section bg-screen">
+    <div class="wrap">
+      <div class="reveal text-center">
+        <p class="scena"><b>Scéna 04</b> Ceník</p>
+        <h2 class="display h-xl mt-6">Jednoduché ceny.<br /><span class="obrys">Žádné překvapení.</span></h2>
+        <p class="lead mx-auto mt-6 max-w-2xl">Průměrná délka videa je {CENY.delkaVidea}. Začněte ochutnávkou, nebo rovnou celým měsícem příběhů.</p>
+      </div>
+
+      <div class="mx-auto mt-16 grid max-w-5xl gap-6 md:grid-cols-2">
+        {
+          balicky.map((b) => (
+            <article class:list={['balicek reveal', b.zvyraznit && 'balicek--hlavni']}>
+              {b.zvyraznit && <span class="balicek__stitek">Nejvýhodnější</span>}
+              <p class="font-mono text-xs tracking-[0.14em] uppercase opacity-70">{b.videi} videí · {CENY.dph}</p>
+              <h3 class="display h-md mt-3">{b.nazev}</h3>
+              <p class="mt-3 opacity-80">{b.popis}</p>
+              <p class="display mt-10 text-[clamp(4rem,2.5rem+5vw,6.5rem)]">{kc(b.cena)}</p>
+              <p class="mt-2 font-mono text-sm opacity-70">= {kc(cenaZaVideo(b))} za video</p>
+              <ul class="mt-9 flex-1 space-y-3">
+                {b.body.map((t) => (
+                  <li class="flex gap-3">
+                    <span class="mt-2 h-2 w-2 flex-none rounded-full bg-rec" />
+                    <span>{t}</span>
+                  </li>
+                ))}
+              </ul>
+              <a href="#poptavka" data-balicek={b.id} class:list={['btn mt-10', b.zvyraznit ? 'btn-rec' : 'btn-line']}>
+                Poptat {b.nazev.toLowerCase()}
+              </a>
+            </article>
+          ))
+        }
+      </div>
+      <!-- Měsíční série = seriál: proč se vyplatí navazovat -->
+      <div class="serial reveal mx-auto mt-14 max-w-5xl">
+        <p class="font-mono text-xs tracking-[0.14em] text-muted uppercase">Měsíční série = příběh, který pokračuje</p>
+        <ol class="serial__osa mt-5">
+          {[
+            ['Týden 1', 'Seznámení', 'Hrdina a jeho problém'],
+            ['Týden 2', 'Zápletka', 'Napětí, „jak to dopadne?“'],
+            ['Týden 3', 'Řešení', 'Na scénu přichází váš produkt'],
+            ['Týden 4', 'Pointa', 'Výsledek a výzva k akci'],
+          ].map(([t, n, p]) => (
+            <li>
+              <span class="font-mono text-xs text-rec">{t}</span>
+              <span class="display mt-1 block text-2xl">{n}</span>
+              <span class="mt-1 block text-sm text-muted">{p}</span>
+            </li>
+          ))}
+          <li class="serial__dalsi">
+            <span class="font-mono text-xs text-muted">Další měsíc</span>
+            <span class="display mt-1 block text-2xl">Série 2 →</span>
+            <span class="mt-1 block text-sm text-muted">Navazujeme tam, kde lidé čekají pokračování</span>
+          </li>
+        </ol>
+      </div>
+
+      <p class="mt-10 text-center text-muted">
+        Víc videí, delší formát nebo kampaň na několik měsíců? <a href="#poptavka" class="text-ink underline hover:text-amber">Napište nám</a>, připravíme nabídku na míru.
+      </p>
+    </div>
+  </section>
+
+  <!-- ============ OTÁZKY ============ -->
+  <section id="otazky" class="section">
+    <div class="wrap grid gap-12 lg:grid-cols-[1fr_1.6fr]">
+      <div class="reveal">
+        <p class="scena"><b>Scéna 05</b> Otázky</p>
+        <h2 class="display h-xl mt-6">Na co se <span class="rec">ptáte.</span></h2>
+        <p class="mt-6 text-ink-2">Nenašli jste odpověď? <a href="#poptavka" class="text-ink underline hover:text-amber">Zeptejte se nás.</a></p>
+      </div>
+      <div class="faq reveal border-t border-line">
+        {otazky.map((o) => (
+          <details>
+            <summary>{o.q}</summary>
+            <p>{o.a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <Poptavka />
+
+  <script type="application/ld+json" set:html={JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: otazky.map((o) => ({ '@type': 'Question', name: o.q, acceptedAnswer: { '@type': 'Answer', text: o.a } })),
+  })} />
+</Base>
+
+<script is:inline>
+  // Běžící časový kód v úvodu (HH:MM:SS:snímky, 25 fps).
+  (() => {
+    const el = document.getElementById('casovy-kod');
+    if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const start = performance.now();
+    const p = (n) => String(n).padStart(2, '0');
+    const tik = (t) => {
+      const ms = t - start, s = Math.floor(ms / 1000);
+      el.textContent = `${p(Math.floor(s / 3600))}:${p(Math.floor(s / 60) % 60)}:${p(s % 60)}:${p(Math.floor((ms % 1000) / 40))}`;
+      requestAnimationFrame(tik);
+    };
+    requestAnimationFrame(tik);
+  })();
+</script>
+
+<style>
+  /* ----- úvod: stěna klipů ----- */
+  .zed {
+    position: absolute; inset: 0; z-index: -1;
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1rem; padding-inline: 1rem;
+    transform: rotate(-6deg) scale(1.25); transform-origin: 70% 40%;
+    opacity: 0.42;
+  }
+  .zed__sloupec { display: grid; gap: 1rem; align-content: start; will-change: transform; animation: posun var(--rychlost) linear infinite; animation-direction: var(--smer); }
+  @keyframes posun { to { transform: translateY(-50%); } }
+  .hero::before {
+    content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      linear-gradient(to top, var(--color-black) 6%, rgb(9 9 10 / 0.8) 40%, rgb(9 9 10 / 0.1) 85%),
+      linear-gradient(to right, rgb(9 9 10 / 0.97) 0%, rgb(9 9 10 / 0.85) 38%, rgb(9 9 10 / 0.15) 75%, rgb(9 9 10 / 0.05));
+  }
+  @media (max-width: 767px) {
+    .zed { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .zed__sloupec:nth-child(n + 4) { display: none; }
+  }
+
+  /* ----- pás sítí ----- */
+  .pas { overflow: hidden; }
+  .pas__obsah { display: flex; width: max-content; animation: pas 40s linear infinite; }
+  .pas__obsah span {
+    display: flex; align-items: center; gap: 2rem; padding-right: 2rem; white-space: nowrap;
+    font-family: var(--font-display); font-stretch: 75%; font-weight: 750; text-transform: uppercase;
+    font-size: clamp(1.8rem, 1.2rem + 2vw, 3rem); line-height: 1; color: rgb(244 241 234 / 0.28);
+  }
+  .pas__obsah i { width: 0.6rem; height: 0.6rem; border-radius: 99px; background: var(--color-rec); }
+  @keyframes pas { to { transform: translateX(-50%); } }
+
+  /* ----- ukázky: kanál ----- */
+  .kanal {
+    display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap;
+    padding: clamp(1.4rem, 1rem + 1.5vw, 2.2rem); border: 1px solid var(--color-line-strong); border-radius: 1.5rem;
+    background: radial-gradient(60% 140% at 0% 50%, rgb(255 59 47 / 0.14), transparent 70%), var(--color-screen);
+    transition: border-color 0.3s, transform 0.4s var(--ease);
+  }
+  a.kanal:hover { border-color: var(--color-rec); transform: translateY(-3px); }
+  .kanal__play { position: relative; flex: none; width: 4.75rem; height: 3.35rem; border-radius: 0.9rem; background: var(--color-rec); box-shadow: 0 0 30px rgb(255 59 47 / 0.45); }
+  .kanal__play::after { content: ''; position: absolute; left: 54%; top: 50%; transform: translate(-50%, -50%); border-left: 1rem solid #fff; border-top: 0.62rem solid transparent; border-bottom: 0.62rem solid transparent; }
+  .kanal__nazev { font-size: clamp(1.9rem, 1.3rem + 2vw, 3.2rem); }
+  .kanal--brzy { border-style: dashed; }
+  .kanal--brzy .kanal__play { background: var(--color-screen-2); box-shadow: none; }
+  @media (max-width: 639px) { .kanal__btn { width: 100%; } }
+
+  /* ----- proč ----- */
+  .proc { transition: padding 0.4s var(--ease); }
+  .proc h3 { transition: color 0.3s; }
+  .proc:hover h3 { color: var(--color-rec); }
+
+  /* ----- střižna ----- */
+  .strizna { border: 1px solid var(--color-line); border-radius: 1.25rem; overflow: hidden; background: var(--color-screen); box-shadow: 0 60px 120px -60px #000; }
+  .strizna__lista { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.75rem 1rem; border-bottom: 1px solid var(--color-line); background: var(--color-screen-2); font-family: var(--font-mono); font-size: 0.75rem; color: var(--color-muted); }
+  .strizna__lista i { width: 0.65rem; height: 0.65rem; border-radius: 99px; background: rgb(255 255 255 / 0.15); }
+  .strizna__kos { padding: 1.4rem; border-bottom: 1px solid var(--color-line); }
+  @media (min-width: 1024px) { .strizna__kos { border-bottom: 0; border-right: 1px solid var(--color-line); } }
+  .soubor { flex: none; width: 2.4rem; padding: 0.25rem 0; border-radius: 0.35rem; text-align: center; font-family: var(--font-mono); font-size: 0.62rem; font-weight: 700; background: rgb(255 255 255 / 0.08); color: var(--color-amber); }
+  .strizna__osa { position: relative; padding: 1.2rem 1.4rem 1.6rem; overflow: hidden; }
+  .pravitko { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 0.68rem; color: var(--color-muted); padding-bottom: 0.6rem; border-bottom: 1px dashed var(--color-line-strong); }
+  .stopa { display: grid; grid-template-columns: 0.8fr 1.1fr 1.4fr 0.9fr; gap: 4px; margin-top: 1rem; }
+  .klipek { border-radius: 0.5rem; padding: 0.9rem 0.85rem; min-height: 6.5rem; color: #fff; font-size: 0.95rem; position: relative; overflow: hidden; }
+  .klipek::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 22px, rgb(0 0 0 / 0.12) 22px 23px); pointer-events: none; }
+  .klipek-1 { background: linear-gradient(135deg, #2b5876, #1d3b52); }
+  .klipek-2 { background: linear-gradient(135deg, #7b3fa0, #4a2366); }
+  .klipek-3 { background: linear-gradient(135deg, #d9481f, #9c2c10); }
+  .klipek-4 { background: linear-gradient(135deg, #1f8f6a, #135a43); }
+  .stopa--zvuk { display: flex; align-items: center; gap: 2px; height: 3rem; margin-top: 6px; padding: 0 0.4rem; border-radius: 0.5rem; background: rgb(255 181 71 / 0.08); }
+  .stopa--zvuk i { flex: 1; height: calc(var(--v) * 100%); border-radius: 2px; background: rgb(255 181 71 / 0.6); }
+  .hlava { position: absolute; top: 0.6rem; bottom: 0.8rem; left: 1.4rem; width: 2px; background: var(--color-rec); box-shadow: 0 0 12px var(--color-rec); animation: hlava 12s linear infinite; }
+  .hlava::before { content: ''; position: absolute; top: 0; left: 50%; transform: translateX(-50%); border: 6px solid transparent; border-top: 8px solid var(--color-rec); }
+  @keyframes hlava { to { left: calc(100% - 1.4rem); } }
+  @media (max-width: 639px) {
+    .stopa { grid-template-columns: 1fr 1fr; }
+    .hlava { display: none; }
+  }
+
+  /* ----- ceník ----- */
+  .balicek { position: relative; display: flex; flex-direction: column; padding: clamp(1.75rem, 1.2rem + 2vw, 2.75rem); border-radius: 1.5rem; border: 1px solid var(--color-line-strong); background: var(--color-black); }
+  .balicek--hlavni { background: var(--color-ink); color: var(--color-black); border-color: var(--color-ink); box-shadow: 0 0 0 1px var(--color-ink), 0 50px 100px -40px rgb(255 59 47 / 0.45); }
+  .balicek__stitek { position: absolute; top: -0.9rem; right: 1.75rem; padding: 0.4rem 0.9rem; border-radius: 99px; background: var(--color-rec); color: #fff; font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; }
+
+  /* ----- seriál v ceníku ----- */
+  .serial { padding: 1.5rem; border: 1px solid var(--color-line); border-radius: 1.25rem; }
+  .serial__osa { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; }
+  .serial__osa li { position: relative; padding: 1.1rem 1rem 0.2rem 0; border-top: 2px solid var(--color-line-strong); }
+  .serial__osa li::before { content: ''; position: absolute; top: -6px; left: 0; width: 10px; height: 10px; border-radius: 99px; background: var(--color-rec); }
+  .serial__osa .serial__dalsi { border-top-style: dashed; }
+  .serial__osa .serial__dalsi::before { background: var(--color-muted); }
+  @media (max-width: 767px) {
+    .serial__osa { grid-template-columns: 1fr; }
+    .serial__osa li { border-top: 0; border-left: 2px solid var(--color-line-strong); padding: 0 0 1.2rem 1.2rem; }
+    .serial__osa li::before { top: 0.2rem; left: -6px; }
+    .serial__osa .serial__dalsi { border-left-style: dashed; }
+  }
+</style>

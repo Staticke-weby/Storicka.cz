@@ -1,0 +1,61 @@
+---
+import Base from '../layouts/Base.astro';
+import { ZNACKA, KONTAKT, PROVOZOVATEL } from '../lib/site.mjs';
+---
+
+<Base
+  title="Ochrana osobních údajů | Storíčka.cz"
+  description="Jak Storíčka.cz (Hell Solutions s.r.o.) zpracovává osobní údaje z poptávek a komunikace."
+>
+  <section class="section pt-[calc(var(--header-h)+4rem)]">
+    <div class="wrap max-w-3xl prose-legal">
+      <p class="scena"><b>Info</b> Právní informace</p>
+      <h1 class="display h-xl mt-6">Ochrana osobních údajů</h1>
+      <p class="lead mt-6">Stručně: údaje, které nám pošlete, použijeme jen k tomu, abychom vám odpověděli a případně dodali objednaná videa.</p>
+
+      <h2>Kdo údaje zpracovává</h2>
+      <p>
+        Správcem osobních údajů je {PROVOZOVATEL.nazev}, IČO {PROVOZOVATEL.ico}, se sídlem {PROVOZOVATEL.sidlo},
+        provozovatel webu {ZNACKA.nazev}. Kontakt: <a href={`mailto:${KONTAKT.email}`}>{KONTAKT.email}</a>,
+        korespondenční adresa {PROVOZOVATEL.korespondence}.
+      </p>
+
+      <h2>Jaké údaje a proč</h2>
+      <ul>
+        <li><strong>Poptávka a komunikace:</strong> jméno, e-mail, případně telefon, firma a obsah zprávy. Používáme je k odpovědi na poptávku a k jednání o zakázce (právní základ: opatření před uzavřením smlouvy a oprávněný zájem odpovědět na dotaz).</li>
+        <li><strong>Plnění zakázky:</strong> kontaktní a fakturační údaje a podklady k videím (texty, loga, fotografie). Potřebujeme je k dodání videí a k fakturaci (právní základ: plnění smlouvy a zákonné povinnosti).</li>
+      </ul>
+      <p>
+        Poptávkový formulář na webu nic neodesílá sám. Jen připraví e-mail ve vašem poštovním programu, který
+        nám odešlete vy. Pokud zvolíte odeslání přes Gmail nebo Outlook.com, zpráva se připraví ve vaší
+        schránce u daného poskytovatele. Web nepoužívá reklamní ani analytické cookies.
+      </p>
+      <p>
+        Ukázková videa jsou příspěvky z našich profilů na sociálních sítích. Přehrávač sítě (Instagram,
+        Facebook, TikTok, YouTube) se načte až ve chvíli, kdy na video kliknete. Teprve tehdy si daná síť může
+        uložit cookies a zpracovávat údaje podle svých vlastních zásad.
+      </p>
+
+      <h2>Jak dlouho údaje uchováváme</h2>
+      <p>
+        Komunikaci k poptávce, ze které nevznikne zakázka, uchováváme nejdéle 2 roky. Údaje spojené se zakázkou
+        a fakturací po dobu, kterou nám ukládají právní předpisy (zejména účetní a daňové).
+      </p>
+
+      <h2>Kdo k údajům má přístup</h2>
+      <p>
+        Údaje nepředáváme dalším subjektům za účelem marketingu. Ke zpracování používáme běžné nástroje
+        (e-mail, účetní software) a nástroje AI pro tvorbu videí. Do nástrojů AI vkládáme jen podklady
+        potřebné pro tvorbu videa, ne vaše kontaktní údaje.
+      </p>
+
+      <h2>Vaše práva</h2>
+      <p>
+        Máte právo na přístup ke svým údajům, jejich opravu nebo výmaz, omezení zpracování, přenositelnost
+        a právo vznést námitku. Stačí napsat na <a href={`mailto:${KONTAKT.email}`}>{KONTAKT.email}</a>.
+        Pokud máte za to, že s údaji nakládáme v rozporu s předpisy, můžete se obrátit na Úřad pro ochranu
+        osobních údajů (<a href="https://uoou.gov.cz" rel="noopener">uoou.gov.cz</a>).
+      </p>
+    </div>
+  </section>
+</Base>

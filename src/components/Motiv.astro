@@ -1,0 +1,236 @@
+---
+/**
+ * Animovaná scéna uvnitř klipu (SVG 90×160, ořez na výšku). Každý motiv má 1–3 pohyblivé prvky,
+ * aby „video" žilo, ale stěna s desítkami klipů zůstala lehká. Animace jsou v global.css (.m-*).
+ */
+export type MotivNazev =
+  | 'pekarna' | 'silnice' | 'okna' | 'puls' | 'zahrada' | 'pivo' | 'kava' | 'hory'
+  | 'jiskry' | 'dest' | 'piliny' | 'balonky' | 'kolo' | 'okvetni' | 'ostrost' | 'mesto';
+
+interface Props { motiv: MotivNazev }
+const { motiv } = Astro.props;
+const d = (i: number, krok = 0.7) => `animation-delay:-${(i * krok).toFixed(2)}s`;
+---
+
+<svg class="motiv" viewBox="0 0 90 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  {motiv === 'pekarna' && (
+    <g>
+      <rect x="0" y="0" width="90" height="160" fill="#1c0f08" />
+      <rect x="18" y="40" width="54" height="44" rx="27" fill="#2a160b" />
+      <rect x="24" y="52" width="42" height="30" rx="15" fill="#ff8a2a" class="m-zhava" />
+      <rect x="0" y="104" width="90" height="56" fill="#3a2212" />
+      <path d="M22 108c0-12 46-12 46 0v6H22z" fill="#c9792f" />
+      <path d="M30 103l6 4m4-6l6 5m4-6l6 5" stroke="#8a4a17" stroke-width="2" stroke-linecap="round" />
+      {[34, 45, 56].map((x, i) => (
+        <path class="m-para" style={d(i, 1)} d={`M${x} 98c-4-6 4-10 0-16s4-10 0-16`} fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2.2" stroke-linecap="round" />
+      ))}
+    </g>
+  )}
+
+  {motiv === 'silnice' && (
+    <g>
+      <rect width="90" height="160" fill="#060912" />
+      {[[12, 14], [70, 22], [40, 8], [80, 40], [22, 36]].map(([x, y], i) => <circle class="m-blik" style={d(i, 0.9)} cx={x} cy={y} r=".9" fill="#fff" />)}
+      <path d="M0 70h90v90H0z" fill="#0c111c" />
+      <path d="M38 70h14l38 90H0z" fill="#1a1f2b" />
+      <path class="m-cara" d="M45 70v90" stroke="#ffd34d" stroke-width="2.5" stroke-dasharray="6 8" />
+      <g class="m-svetla">
+        <ellipse cx="33" cy="128" rx="14" ry="5" fill="#fff6c9" opacity=".45" />
+        <ellipse cx="57" cy="128" rx="14" ry="5" fill="#fff6c9" opacity=".45" />
+      </g>
+      <path d="M20 160l13-34h24l13 34z" fill="#fff6c9" opacity=".08" />
+    </g>
+  )}
+
+  {motiv === 'okna' && (
+    <g>
+      <rect width="90" height="160" fill="#0b1620" />
+      <circle cx="68" cy="26" r="9" fill="#e9f3ff" opacity=".85" />
+      <path d="M0 90l12-30 12 30 10-26 12 26 10-34 12 34 10-22 12 22v70H0z" fill="#0f2a24" />
+      <path d="M20 96h50v40H20z" fill="#2a2017" />
+      <path d="M16 98l29-20 29 20z" fill="#3b2a1d" />
+      {[[26, 104], [40, 104], [54, 104], [26, 118], [54, 118]].map(([x, y], i) => (
+        <rect class="m-okno" style={d(i, 1.3)} x={x} y={y} width="9" height="9" fill="#ffc15e" />
+      ))}
+      <rect x="40" y="118" width="10" height="18" fill="#160f0a" />
+      <rect y="136" width="90" height="24" fill="#08130f" />
+    </g>
+  )}
+
+  {motiv === 'puls' && (
+    <g>
+      <rect width="90" height="160" fill="#1d070d" />
+      <path d="M0 150h22v-14h18v-14h18v-14h18v-14h14v56H0z" fill="#3b0f1a" />
+      <path d="M0 150h22v-14h18v-14h18v-14h18v-14h14" fill="none" stroke="#ff7a8a" stroke-width="1.5" />
+      <path class="m-ekg" d="M0 60h24l5-12 6 26 6-34 5 20h44" fill="none" stroke="#ff3b5c" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
+      <circle class="m-tep" cx="72" cy="30" r="6" fill="#ff3b5c" />
+    </g>
+  )}
+
+  {motiv === 'zahrada' && (
+    <g>
+      <rect width="90" height="160" fill="#0d2a22" />
+      <circle class="m-slunce" cx="62" cy="40" r="16" fill="#e8ff6b" opacity=".85" />
+      <path d="M0 112q45-14 90 0v48H0z" fill="#15402f" />
+      <path d="M0 128q45-10 90 0v32H0z" fill="#1c5a3f" />
+      {[22, 45, 68].map((x, i) => (
+        <g class="m-rust" style={`${d(i, 1.5)};transform-origin:${x}px 124px`}>
+          <path d={`M${x} 124v-34`} stroke="#34e0b0" stroke-width="2.5" />
+          <path d={`M${x} 104q-10-2-12-10q10 0 12 10zm0-6q10-2 12-10q-10 0-12 10z`} fill="#34e0b0" />
+          <circle cx={x} cy="88" r="4" fill={['#ff7aa8', '#ffd34d', '#ff9a3d'][i]} />
+        </g>
+      ))}
+    </g>
+  )}
+
+  {motiv === 'pivo' && (
+    <g>
+      <rect width="90" height="160" fill="#1f1208" />
+      <path d="M27 50h36l-4 80H31z" fill="#e8a33a" />
+      <path d="M26 42h38v12H26z" fill="#fff4dc" />
+      <circle cx="30" cy="44" r="6" fill="#fff4dc" /><circle cx="45" cy="40" r="7" fill="#fff4dc" /><circle cx="60" cy="44" r="6" fill="#fff4dc" />
+      <path d="M63 64h8a6 6 0 0 1 6 6v24a6 6 0 0 1-6 6h-8" fill="none" stroke="#e8a33a" stroke-width="4" />
+      {[34, 42, 50, 56, 38, 47].map((x, i) => <circle class="m-bublina" style={d(i, 0.45)} cx={x} cy="124" r="1.4" fill="#fff" opacity=".8" />)}
+      <rect y="130" width="90" height="30" fill="#2d1a0c" />
+    </g>
+  )}
+
+  {motiv === 'kava' && (
+    <g>
+      <rect width="90" height="160" fill="#170c20" />
+      <rect x="10" y="18" width="70" height="56" rx="4" fill="#2a1840" />
+      {Array.from({ length: 9 }, (_, i) => <path class="m-kapka" style={d(i, 0.33)} d={`M${16 + i * 7} 22v7`} stroke="#c9b6ff" stroke-opacity=".5" stroke-width="1" />)}
+      <rect y="112" width="90" height="48" fill="#2b1a1a" />
+      <path d="M28 96h30v10a14 14 0 0 1-14 14h-2a14 14 0 0 1-14-14z" fill="#f4ede4" />
+      <path d="M58 100h4a5 5 0 0 1 0 10h-4" fill="none" stroke="#f4ede4" stroke-width="3" />
+      <ellipse cx="45" cy="122" rx="24" ry="3" fill="#000" opacity=".3" />
+      {[37, 46].map((x, i) => (
+        <path class="m-para" style={d(i, 1.4)} d={`M${x} 92c-4-6 4-10 0-16s4-10 0-16`} fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2" stroke-linecap="round" />
+      ))}
+    </g>
+  )}
+
+  {motiv === 'hory' && (
+    <g>
+      <rect width="90" height="160" fill="#06121c" />
+      <path class="m-polar" d="M-20 50q30-24 60-6t70-10v18q-40 12-70 8t-60 10z" fill="#5effc8" opacity=".35" />
+      <path class="m-polar" style={d(2, 1)} d="M-20 64q30-18 60-4t70-8v12q-40 10-70 6t-60 8z" fill="#a5f3fc" opacity=".25" />
+      <path d="M0 118l22-40 14 22 16-34 22 38 16-20v76H0z" fill="#132a3a" />
+      <path d="M52 66l7 12-7-3-6 5z" fill="#e9f6ff" />
+      <path d="M0 130q45-12 90 0v30H0z" fill="#0a1a26" />
+      <path class="m-letadlo" d="M0 0l6 2-6 2 1.5-2z" fill="#fff" />
+    </g>
+  )}
+
+  {motiv === 'jiskry' && (
+    <g>
+      <rect width="90" height="160" fill="#2a0c19" />
+      <circle cx="45" cy="70" r="30" fill="#4a1a33" />
+      <circle cx="45" cy="70" r="26" fill="#ff7aa8" opacity=".25" />
+      <path d="M33 62q12-22 26 0q4 22-13 30q-17-8-13-30z" fill="#1a0a10" />
+      {[[22, 40], [68, 46], [64, 96], [24, 92], [45, 34], [74, 72]].map(([x, y], i) => (
+        <path class="m-jiskra" style={`${d(i, 0.5)};transform-origin:${x}px ${y}px`} d={`M${x} ${y - 5}l1.3 3.7 3.7 1.3-3.7 1.3-1.3 3.7-1.3-3.7-3.7-1.3 3.7-1.3z`} fill="#ffe08a" />
+      ))}
+      <rect y="122" width="90" height="38" fill="#3a1424" />
+    </g>
+  )}
+
+  {motiv === 'dest' && (
+    <g>
+      <rect width="90" height="160" fill="#0d1726" />
+      <rect class="m-blesk" width="90" height="160" fill="#cfe3ff" />
+      <path d="M0 96q45-26 90-4v68H0z" fill="#1b2d22" />
+      {[104, 116, 128, 140, 152].map((y, i) => (
+        <path d={`M0 ${y}q45-${12 - i * 2} 90 0`} fill="none" stroke="#3c6b3a" stroke-width="3" stroke-dasharray="2 4" />
+      ))}
+      <g class="m-dest">
+        {Array.from({ length: 26 }, (_, i) => (
+          <path d={`M${(i * 37) % 90} ${((i * 53) % 160) - 160}l-3 10M${(i * 37) % 90} ${(i * 53) % 160}l-3 10`} stroke="#a9c8ff" stroke-opacity=".55" stroke-width="1" />
+        ))}
+      </g>
+    </g>
+  )}
+
+  {motiv === 'piliny' && (
+    <g>
+      <rect width="90" height="160" fill="#1e1308" />
+      <rect x="8" y="96" width="74" height="10" rx="2" fill="#a0652b" />
+      <rect x="14" y="106" width="6" height="40" fill="#7a4a1d" /><rect x="70" y="106" width="6" height="40" fill="#7a4a1d" />
+      <path d="M8 98h74" stroke="#c98a4a" stroke-width="1" />
+      <ellipse cx="45" cy="60" rx="34" ry="26" fill="#ffb347" opacity=".14" />
+      {Array.from({ length: 10 }, (_, i) => (
+        <rect class="m-pad" style={`${d(i, 0.5)};--x:${(i % 2 ? 1 : -1) * (4 + (i % 4) * 2)}px`} x={14 + ((i * 23) % 62)} y="-6" width="2" height="2" fill="#e8b27a" />
+      ))}
+    </g>
+  )}
+
+  {motiv === 'balonky' && (
+    <g>
+      <rect width="90" height="160" fill="#1a0f33" />
+      {[[24, '#ff5fa2'], [44, '#ffd34d'], [64, '#5fd4ff'], [34, '#c084fc'], [56, '#ff9a3d']].map(([x, c], i) => (
+        <g class="m-balon" style={d(i, 1.2)}>
+          <path d={`M${x} 178q-3 10 2 20`} stroke="#fff" stroke-opacity=".4" fill="none" />
+          <ellipse cx={x as number} cy="170" rx="8" ry="10" fill={c as string} />
+        </g>
+      ))}
+      <rect y="140" width="90" height="20" fill="#24164a" />
+    </g>
+  )}
+
+  {motiv === 'kolo' && (
+    <g>
+      <rect width="90" height="160" fill="#08231e" />
+      <g class="m-zem">
+        {Array.from({ length: 8 }, (_, i) => <path d={`M${i * 24 - 20} 122h10`} stroke="#34e0b0" stroke-opacity=".5" stroke-width="1.5" />)}
+      </g>
+      <path d="M0 120h90" stroke="#1f5c4e" stroke-width="1" />
+      {[24, 66].map((x) => (
+        <g class="m-toc" style={`transform-origin:${x}px 104px`}>
+          <circle cx={x} cy="104" r="15" fill="none" stroke="#e8fff6" stroke-width="2.5" />
+          <path d={`M${x - 15} 104h30M${x} 89v30M${x - 10.6} 93.4l21.2 21.2M${x + 10.6} 93.4l-21.2 21.2`} stroke="#e8fff6" stroke-opacity=".6" stroke-width=".8" />
+        </g>
+      ))}
+      <path d="M24 104l14-24h22l6 24M38 80l7 24h21M45 104l15-24M36 74h8M60 80l-3-8h7" fill="none" stroke="#ffd34d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+  )}
+
+  {motiv === 'okvetni' && (
+    <g>
+      <rect width="90" height="160" fill="#2a0912" />
+      <path d="M34 150l8-40h6l8 40z" fill="#1a5a3f" />
+      {[[38, 104, '#ff5f7e'], [50, 100, '#ff9ab0'], [44, 92, '#ff3b5c'], [32, 94, '#ffb3c4'], [56, 90, '#ff7a8a']].map(([x, y, c]) => (
+        <circle cx={x as number} cy={y as number} r="7" fill={c as string} />
+      ))}
+      {Array.from({ length: 8 }, (_, i) => (
+        <ellipse class="m-pad" style={`${d(i, 0.8)};--x:${(i % 2 ? 1 : -1) * 10}px`} cx={10 + ((i * 29) % 70)} cy="-6" rx="2.5" ry="1.4" fill="#ff9ab0" />
+      ))}
+    </g>
+  )}
+
+  {motiv === 'ostrost' && (
+    <g>
+      <rect width="90" height="160" fill="#08101f" />
+      <rect x="18" y="24" width="54" height="96" rx="3" fill="#f2f6ff" />
+      <g class="m-ostrost" fill="#0b1630" font-family="Arial, sans-serif" font-weight="700" text-anchor="middle">
+        <text x="45" y="52" font-size="20">E</text>
+        <text x="45" y="74" font-size="12">F P</text>
+        <text x="45" y="92" font-size="9">T O Z</text>
+        <text x="45" y="106" font-size="6.5">L P E D</text>
+      </g>
+      <path d="M14 136q31-14 62 0" fill="none" stroke="#3e8bff" stroke-width="3" />
+      <circle cx="30" cy="140" r="10" fill="none" stroke="#3e8bff" stroke-width="3" /><circle cx="60" cy="140" r="10" fill="none" stroke="#3e8bff" stroke-width="3" />
+    </g>
+  )}
+
+  {motiv === 'mesto' && (
+    <g>
+      <rect width="90" height="160" fill="#07101c" />
+      <circle cx="66" cy="28" r="8" fill="#ffe9b3" opacity=".9" />
+      <path d="M0 160V96h14V78h14v24h10V70h16v38h10V86h12v-8h14v82z" fill="#111a29" />
+      {[[4, 102], [17, 84], [17, 94], [41, 76], [47, 86], [41, 96], [57, 112], [67, 92], [80, 84], [80, 100], [30, 108]].map(([x, y], i) => (
+        <rect class="m-okno" style={d(i, 0.9)} x={x} y={y} width="4" height="5" fill="#ffc15e" />
+      ))}
+      <path d="M48 122h12v38H48z" fill="#1c1208" /><rect class="m-zhava" x="50" y="124" width="8" height="12" fill="#ffb347" />
+    </g>
+  )}
+</svg>

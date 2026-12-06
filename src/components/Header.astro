@@ -1,0 +1,40 @@
+---
+import Logo from './Logo.astro';
+
+const odkazy = [
+  { href: '/#ukazky', text: 'Ukázky' },
+  { href: '/#jak-to-funguje', text: 'Jak to funguje' },
+  { href: '/#balicky', text: 'Ceník' },
+  { href: '/#otazky', text: 'Otázky' },
+];
+---
+
+<header class="hlavicka fixed inset-x-0 top-0 z-50 h-(--header-h)">
+  <div class="wrap flex h-full items-center justify-between gap-6">
+    <a href="/" aria-label="Storíčka.cz – úvod"><Logo /></a>
+    <nav aria-label="Hlavní navigace" class="hidden md:block">
+      <ul class="flex items-center gap-8 text-[0.95rem] font-medium text-ink-2">
+        {odkazy.map((o) => <li><a href={o.href} class="transition-colors hover:text-ink">{o.text}</a></li>)}
+      </ul>
+    </nav>
+    <a href="/#poptavka" class="btn btn-rec min-h-[2.75rem] px-5 py-2 text-[0.95rem]">Poptat videa</a>
+  </div>
+</header>
+
+<style>
+  .hlavicka { transition: background-color 0.3s, backdrop-filter 0.3s, border-color 0.3s; border-bottom: 1px solid transparent; }
+  :global(html.rolovano) .hlavicka {
+    background: rgb(9 9 10 / 0.72);
+    backdrop-filter: saturate(1.3) blur(16px);
+    -webkit-backdrop-filter: saturate(1.3) blur(16px);
+    border-color: var(--color-line);
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    const f = () => document.documentElement.classList.toggle('rolovano', scrollY > 20);
+    addEventListener('scroll', f, { passive: true });
+    f();
+  })();
+</script>

@@ -1,0 +1,115 @@
+---
+/**
+ * Základní layout: <head> (SEO, OG, JSON-LD), hlavička, patička, mobilní lišta s poptávkou.
+ * Staging build (NOINDEX=1) dá noindex všude.
+ */
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { ZNACKA, KONTAKT, PROVOZOVATEL } from '../lib/site.mjs';
+
+interface Props {
+  title: string;
+  description: string;
+  noindex?: boolean;
+  /** Skryje mobilní lištu „Poptat videa" (např. na stránce s formulářem). */
+  bezListy?: boolean;
+}
+
+const { title, description, noindex = false, bezListy = false } = Astro.props;
+const globalNoindex = process.env.NOINDEX === '1';
+const robots = noindex || globalNoindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large';
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const ogImage = new URL('/og-image.png', Astro.site).href;
+
+const organizace = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: ZNACKA.nazev,
+  slogan: ZNACKA.motto,
+  legalName: PROVOZOVATEL.nazev,
+  url: ZNACKA.web,
+  logo: new URL('/favicon.svg', Astro.site).href,
+  description: 'Příběhová stories videa pro sociální sítě z minima podkladů.',
+  taxID: PROVOZOVATEL.dic,
+  vatID: PROVOZOVATEL.dic,
+  contactPoint: {
+    '@type': 'ContactPoint',
+    telephone: KONTAKT.telefon,
+    email: KONTAKT.email,
+    contactType: 'sales',
+    areaServed: 'CZ',
+    availableLanguage: ['cs'],
+  },
+};
+---
+
+<!doctype html>
+<html lang="cs">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="format-detection" content="telephone=no" />
+    <meta name="theme-color" content="#09090a" />
+    <meta name="color-scheme" content="dark" />
+
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="robots" content={robots} />
+
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="cs_CZ" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:site_name" content={ZNACKA.nazev} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <script type="application/ld+json" set:html={JSON.stringify(organizace)} />
+
+    <script is:inline>
+      // Prvky s třídou .reveal se jednou vynoří, když dojedou do zorného pole.
+      (() => {
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
+        document.documentElement.classList.add('muze-vynorit');
+        addEventListener('DOMContentLoaded', () => {
+          const o = new IntersectionObserver(
+            (zaznamy) =>
+              zaznamy.forEach((z) => {
+                if (!z.isIntersecting) return;
+                z.target.classList.add('je-videt');
+                o.unobserve(z.target);
+              }),
+            { rootMargin: '0px 0px -8% 0px' },
+          );
+          document.querySelectorAll('.reveal').forEach((el) => o.observe(el));
+          // Animace mimo obrazovku (klipy, stěna v úvodu, pásy) se pozastaví — šetří výkon telefonů.
+          const p = new IntersectionObserver(
+            (zaznamy) => zaznamy.forEach((z) => z.target.classList.toggle('stop', !z.isIntersecting)),
+            { rootMargin: '200px 0px' },
+          );
+          document.querySelectorAll('.klip, .hero, .pas, .strizna').forEach((el) => p.observe(el));
+        });
+      })();
+    </script>
+  </head>
+  <body>
+    <a href="#obsah" class="skip-link">Přeskočit na obsah</a>
+    <Header />
+    <main id="obsah">
+      <slot />
+    </main>
+    <Footer />
+    {
+      !bezListy && (
+        <div class="sticky-cta">
+          <a href="/#poptavka" class="btn btn-rec">Poptat videa</a>
+        </div>
+      )
+    }
+  </body>
+</html>

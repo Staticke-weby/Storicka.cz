@@ -1,0 +1,60 @@
+---
+/**
+ * Ukázkové video = příspěvek z našeho profilu. Přehrávač sítě se načte až po kliknutí
+ * (rychlejší stránka a žádné skripty a cookies sociálních sítí bez souhlasu návštěvníka).
+ */
+import { vlozeni } from '../lib/site.mjs';
+
+interface Props { url: string; nazev?: string; /** Náhled uložený na našem webu (public/shorts). */ nahled?: string }
+const { url, nazev, nahled } = Astro.props;
+const v = vlozeni(url);
+---
+
+{
+  v && (
+    <figure class="ukazka">
+      <div class="ukazka__ram">
+        {nahled && <img src={nahled} alt="" loading="lazy" decoding="async" width="360" height="640" class="ukazka__nahled" />}
+        <button type="button" class="ukazka__start" data-src={v.src} aria-label={`Přehrát ukázku${nazev ? ': ' + nazev : ''} (${v.sit})`}>
+          <span class="ukazka__play" aria-hidden="true" />
+          {!nahled && <span class="ukazka__sit">{v.sit}</span>}
+          <span class="ukazka__pozn">Po kliknutí se načte přehrávač ze sítě {v.sit}.</span>
+        </button>
+      </div>
+      <figcaption class="mt-3 flex items-start justify-between gap-3 text-sm">
+        <span class="line-clamp-2 font-semibold">{nazev}</span>
+        <a href={url} target="_blank" rel="noopener" class="text-muted hover:text-ink">Otevřít ↗</a>
+      </figcaption>
+    </figure>
+  )
+}
+
+<style>
+  .ukazka__ram {
+    position: relative; aspect-ratio: 9 / 16; border-radius: 1.1rem; overflow: hidden;
+    background: radial-gradient(120% 70% at 50% 0%, #2a2a30, #0d0d0f 70%);
+    box-shadow: 0 0 0 1px var(--color-line), 0 40px 80px -40px #000;
+  }
+  .ukazka__start { position: absolute; inset: 0; display: grid; place-items: center; align-content: center; gap: 1rem; padding: 1.25rem; cursor: pointer; text-align: center; color: var(--color-ink); }
+  .ukazka__play { width: 4.5rem; height: 4.5rem; border-radius: 99px; background: var(--color-rec); position: relative; box-shadow: 0 0 0 0 rgb(255 59 47 / 0.5); transition: transform 0.3s var(--ease), box-shadow 0.3s; }
+  .ukazka__play::after { content: ''; position: absolute; left: 54%; top: 50%; transform: translate(-50%, -50%); border-left: 1.1rem solid #fff; border-top: 0.7rem solid transparent; border-bottom: 0.7rem solid transparent; }
+  .ukazka__start:hover .ukazka__play { transform: scale(1.08); box-shadow: 0 0 0 10px rgb(255 59 47 / 0.18); }
+  .ukazka__sit { font-family: var(--font-mono); font-size: 0.8rem; letter-spacing: 0.14em; text-transform: uppercase; }
+  .ukazka__pozn { position: absolute; bottom: 1rem; left: 1rem; right: 1rem; font-size: 0.75rem; color: var(--color-muted); }
+  .ukazka__nahled { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .ukazka__ram:has(.ukazka__nahled) .ukazka__start { background: linear-gradient(to top, rgb(0 0 0 / 0.6), transparent 45%); }
+  .ukazka__ram iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #000; }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('.ukazka__start').forEach((b) =>
+    b.addEventListener('click', () => {
+      const f = document.createElement('iframe');
+      f.src = b.dataset.src!;
+      f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      f.allowFullscreen = true;
+      f.title = b.getAttribute('aria-label') ?? 'Ukázkové video';
+      b.replaceWith(f);
+    }),
+  );
+</script>

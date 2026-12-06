@@ -1,0 +1,298 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/bricolage-grotesque/standard.css';
+@import '@fontsource-variable/inter-tight';
+
+/* Design tokeny — směr „kino": černé plátno, tlumené světlo, červená tečka nahrávání,
+   jantarové titulky. Nadpisy Bricolage Grotesque úzkým řezem verzálkami, text Inter Tight.
+   Rozhodnutí uživatele 2026-12-04 (předtím světlý „papírový" směr). */
+@theme {
+  --font-display: 'Bricolage Grotesque Variable', 'Arial Narrow', ui-sans-serif, sans-serif;
+  --font-sans: 'Inter Tight Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Mono', 'SF Mono', Menlo, Consolas, monospace;
+
+  --color-black: #09090a;
+  --color-screen: #121214;
+  --color-screen-2: #1b1b1e;
+  --color-line: rgb(255 255 255 / 0.1);
+  --color-line-strong: rgb(255 255 255 / 0.22);
+  --color-ink: #f4f1ea;
+  --color-ink-2: #cfcac0;
+  --color-muted: #8f8a82;
+  --color-rec: #ff3b2f;
+  --color-rec-dark: #d92a1f;
+  --color-amber: #ffb547;
+}
+
+:root {
+  --gutter: clamp(1.1rem, 0.3rem + 3.4vw, 3rem);
+  --measure: 80rem;
+  --header-h: 4.5rem;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: calc(var(--header-h) + 1rem);
+    -webkit-text-size-adjust: 100%;
+    background: var(--color-black);
+    color-scheme: dark;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition: none !important; }
+  }
+  body {
+    background: var(--color-black);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  /* filmové zrno přes celou stránku */
+  body::after {
+    content: ''; position: fixed; inset: -50%; z-index: 90; pointer-events: none;
+    background-image: var(--grain); opacity: 0.07; will-change: transform;
+    animation: zrno 0.9s steps(4) infinite;
+  }
+  @keyframes zrno {
+    25% { transform: translate(-3%, 2%); }
+    50% { transform: translate(2%, -4%); }
+    75% { transform: translate(-1%, 3%); }
+  }
+  ::selection { background: var(--color-rec); color: #fff; }
+  :focus-visible { outline: 2px solid var(--color-amber); outline-offset: 3px; border-radius: 4px; }
+  .skip-link {
+    position: absolute; left: 1rem; top: -4rem; z-index: 100;
+    background: var(--color-ink); color: var(--color-black); padding: 0.6rem 1rem; border-radius: 0.4rem;
+  }
+  .skip-link:focus { top: 1rem; }
+}
+
+@layer components {
+  .wrap { width: 100%; max-width: var(--measure); margin-inline: auto; padding-inline: var(--gutter); }
+  .section { padding-block: clamp(5rem, 3rem + 7vw, 9.5rem); }
+
+  /* ---------- typografie ---------- */
+  .display {
+    font-family: var(--font-display);
+    font-weight: 780;
+    font-stretch: 75%;
+    text-transform: uppercase;
+    letter-spacing: -0.01em;
+    line-height: 0.86;
+    text-wrap: balance;
+  }
+  .display .rec { color: var(--color-rec); }
+  .display .obrys { color: rgb(244 241 234 / 0.32); }
+  .h-xxl { font-size: clamp(4.2rem, 1rem + 13.5vw, 14rem); }
+  .h-xl { font-size: clamp(3rem, 1rem + 7vw, 7.5rem); }
+  .h-lg { font-size: clamp(2.5rem, 1.2rem + 4.4vw, 5.2rem); }
+  .h-md { font-size: clamp(1.7rem, 1.2rem + 1.6vw, 2.5rem); line-height: 0.95; }
+  .lead { font-size: clamp(1.1rem, 1rem + 0.45vw, 1.35rem); line-height: 1.55; color: var(--color-ink-2); }
+
+  /* titulek scény: ● SCÉNA 02 — 00:00:12:04 */
+  .scena {
+    display: inline-flex; align-items: center; gap: 0.7rem;
+    font-family: var(--font-mono); font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--color-muted);
+  }
+  .scena b { color: var(--color-ink); font-weight: 600; }
+  .scena::before {
+    content: ''; width: 0.6rem; height: 0.6rem; border-radius: 99px; background: var(--color-rec);
+    box-shadow: 0 0 12px var(--color-rec); animation: rec 1.4s steps(2) infinite;
+  }
+  @keyframes rec { 50% { opacity: 0.2; } }
+
+  /* titulky jako ve videu */
+  .titulek {
+    display: inline; padding: 0.1em 0.35em; line-height: 1.55;
+    background: rgb(0 0 0 / 0.78); color: #fff;
+    -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  }
+  .titulek em { font-style: normal; color: var(--color-amber); }
+
+  /* ---------- tlačítka ---------- */
+  .btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem;
+    min-height: 3.25rem; padding: 0.8rem 1.6rem; border-radius: 999px;
+    font-weight: 650; line-height: 1.1; text-decoration: none; cursor: pointer;
+    transition: transform 0.3s var(--ease), background-color 0.2s, color 0.2s, box-shadow 0.3s var(--ease), border-color 0.2s;
+  }
+  .btn:hover { transform: translateY(-2px); }
+  .btn-rec { background: var(--color-rec); color: #fff; box-shadow: 0 0 0 0 rgb(255 59 47 / 0.5), 0 12px 34px -12px var(--color-rec); }
+  .btn-rec:hover { background: var(--color-rec-dark); box-shadow: 0 0 0 6px rgb(255 59 47 / 0.18), 0 16px 40px -12px var(--color-rec); }
+  .btn-rec::before { content: ''; width: 0.55rem; height: 0.55rem; border-radius: 99px; background: #fff; }
+  .btn-line { border: 1.5px solid var(--color-line-strong); color: var(--color-ink); }
+  .btn-line:hover { border-color: var(--color-ink); background: rgb(255 255 255 / 0.06); }
+  .btn-light { background: var(--color-ink); color: var(--color-black); }
+  .btn-light:hover { background: #fff; }
+
+  /* ---------- vynoření ---------- */
+  .muze-vynorit .reveal { opacity: 0; transform: translateY(24px); filter: blur(6px); transition: opacity 0.9s var(--ease), transform 0.9s var(--ease), filter 0.9s var(--ease); }
+  .muze-vynorit .reveal.je-videt { opacity: 1; transform: none; filter: none; }
+
+  /* ---------- „klip": animovaný zástupce svislého videa (jen CSS) ---------- */
+  .klip {
+    --w: 14rem; --delka: 9s;
+    position: relative; width: var(--w); aspect-ratio: 9 / 16; flex: none; container-type: inline-size;
+    border-radius: 1.1rem; overflow: hidden; isolation: isolate;
+    background: #111; color: #fff;
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.08), 0 40px 80px -40px rgb(0 0 0 / 0.9);
+  }
+  /* obraz: barevná „scéna" s pomalým přiblížením a pohybem světla */
+  .klip__obraz { position: absolute; inset: -12%; z-index: -2; animation: kenburns calc(var(--delka) * 2) ease-in-out infinite alternate; }
+  .klip__obraz::before, .klip__obraz::after {
+    content: ''; position: absolute; border-radius: 50%; filter: blur(24px); mix-blend-mode: screen;
+  }
+  .klip__obraz::before { width: 70%; height: 45%; left: 5%; top: 10%; background: var(--sv1); animation: svetlo1 7s ease-in-out infinite alternate; }
+  .klip__obraz::after { width: 60%; height: 40%; right: 0; bottom: 15%; background: var(--sv2); animation: svetlo2 9s ease-in-out infinite alternate; }
+  /* klid = stěna v úvodu: žádný pohyb uvnitř klipu, jen pomalý posun celé stěny (přání uživatele 2026-12-06) */
+  .klip--klid .klip__obraz, .klip--klid .klip__obraz::before, .klip--klid .klip__obraz::after,
+  .klip--klid .motiv *, .klip--klid .klip__pruhy span::after, .klip--klid .klip__titulky p { animation: none; }
+  .klip--klid .klip__titulky p:first-child { opacity: 1; }
+  /* klip se skutečným náhledem videa (shorts z kanálu) */
+  .klip--foto img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
+  .klip--foto .klip__titulky { right: 7%; }
+  .klip--foto .klip__titulky p { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  /* prvky, které bez animace stojí mimo obraz, posunout do záběru */
+  .klip--klid .m-balon { transform: translateY(-85px); }
+  .klip--klid .m-pad { transform: translateY(70px); opacity: .8; }
+  .klip--klid .m-letadlo { transform: translate(40px, 28px); }
+  @keyframes kenburns { from { transform: scale(1) translate(0, 0); } to { transform: scale(1.18) translate(-3%, 2%); } }
+  @keyframes svetlo1 { to { transform: translate(25%, 35%) scale(1.25); } }
+  @keyframes svetlo2 { to { transform: translate(-30%, -25%) scale(0.85); } }
+  .klip::after { /* ztmavení dole kvůli titulkům + zrno */
+    content: ''; position: absolute; inset: 0; z-index: -1;
+    background: linear-gradient(to top, rgb(0 0 0 / 0.6), transparent 40%), linear-gradient(to bottom, rgb(0 0 0 / 0.4), transparent 20%);
+  }
+  .klip__pruhy { position: absolute; top: 4.5%; left: 6%; right: 6%; display: flex; gap: 3px; }
+  .klip__pruhy span { flex: 1; height: 2.5px; border-radius: 2px; background: rgb(255 255 255 / 0.35); overflow: hidden; }
+  .klip__pruhy span::after { content: ''; display: block; height: 100%; background: #fff; transform: scaleX(0); transform-origin: left; }
+  .klip__pruhy span.hotovo::after { transform: none; }
+  .klip__pruhy span.hraje::after { animation: pruh var(--delka) linear infinite; }
+  @keyframes pruh { to { transform: scaleX(1); } }
+  .klip__ucet { position: absolute; top: 8%; left: 6%; display: flex; align-items: center; gap: 0.4rem; font-size: 5.0cqw; font-weight: 600; }
+  .klip__ucet i { width: 1.7em; height: 1.7em; border-radius: 99px; background: var(--sv1); box-shadow: 0 0 0 2px #fff; }
+  .klip__boky { position: absolute; right: 5%; bottom: 24%; display: grid; gap: 6.0cqw; opacity: 0.9; }
+  .klip__boky span { width: 10.0cqw; aspect-ratio: 1; border-radius: 99px; background: rgb(255 255 255 / 0.85); mask: var(--ikona) center / 70% no-repeat; -webkit-mask: var(--ikona) center / 70% no-repeat; }
+  .klip__titulky { position: absolute; left: 7%; right: 18%; bottom: 8%; min-height: 30%; font-size: 7.6cqw; font-weight: 650; }
+  .klip__titulky p { position: absolute; left: 0; right: 0; bottom: 0; opacity: 0; animation: titulek calc(var(--delka)) infinite; }
+  .klip__titulky p:nth-child(2) { animation-delay: calc(var(--delka) / 3); }
+  .klip__titulky p:nth-child(3) { animation-delay: calc(var(--delka) / 3 * 2); }
+  @keyframes titulek {
+    0% { opacity: 0; transform: translateY(6px); }
+    4%, 30% { opacity: 1; transform: none; }
+    34%, 100% { opacity: 0; transform: translateY(-4px); }
+  }
+  .klip__stitek { position: absolute; top: 14%; left: 6%; font-family: var(--font-mono); font-size: 4.2cqw; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.8; }
+
+
+  .stop, .stop *, .stop *::before, .stop *::after { animation-play-state: paused !important; }
+
+  /* ---------- animované scény v klipech (Motiv.astro) ---------- */
+  .motiv { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .klip--motiv .klip__obraz::before, .klip--motiv .klip__obraz::after { display: none; }
+  .klip--motiv .klip__obraz { inset: -6%; }
+  .motiv * { transform-box: fill-box; }
+  .m-para { animation: m-para 3s ease-out infinite; transform-origin: bottom; }
+  @keyframes m-para { 0% { opacity: 0; transform: translateY(6px) scaleY(.6); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(-14px) scaleY(1.1); } }
+  .m-zhava { animation: m-zhava 2.4s ease-in-out infinite alternate; }
+  @keyframes m-zhava { from { opacity: .55; } to { opacity: 1; } }
+  .m-blik { animation: m-blik 2.6s ease-in-out infinite; }
+  @keyframes m-blik { 50% { opacity: .15; } }
+  .m-cara { animation: m-cara .7s linear infinite; }
+  @keyframes m-cara { to { stroke-dashoffset: -14; } }
+  .m-svetla { animation: m-svetla 3s ease-in-out infinite alternate; }
+  @keyframes m-svetla { to { transform: translateX(4px); opacity: .7; } }
+  .m-okno { animation: m-okno 5s steps(1) infinite; }
+  @keyframes m-okno { 0%, 100% { opacity: 1; } 40% { opacity: .15; } 70% { opacity: .9; } }
+  .m-ekg { stroke-dasharray: 140; animation: m-ekg 2.2s linear infinite; }
+  @keyframes m-ekg { from { stroke-dashoffset: 140; } to { stroke-dashoffset: -140; } }
+  .m-tep { transform-origin: center; animation: m-tep 1.1s ease-in-out infinite; }
+  @keyframes m-tep { 15% { transform: scale(1.35); } 30% { transform: scale(1); } 45% { transform: scale(1.2); } 60% { transform: scale(1); } }
+  .m-slunce { animation: m-slunce 6s ease-in-out infinite alternate; }
+  @keyframes m-slunce { from { transform: translateY(18px); opacity: .5; } to { transform: none; } }
+  .m-rust { transform-box: view-box; animation: m-rust 6s ease-in-out infinite alternate; }
+  @keyframes m-rust { from { transform: scaleY(.35); } to { transform: scaleY(1); } }
+  .m-bublina { animation: m-bublina 2.6s linear infinite; }
+  @keyframes m-bublina { from { transform: translateY(0); opacity: 0; } 15% { opacity: .9; } to { transform: translateY(-70px); opacity: 0; } }
+  .m-kapka { animation: m-kapka 1s linear infinite; }
+  @keyframes m-kapka { from { transform: translateY(-4px); opacity: 0; } 30% { opacity: 1; } to { transform: translateY(46px); opacity: 0; } }
+  .m-polar { animation: m-polar 7s ease-in-out infinite alternate; }
+  @keyframes m-polar { to { transform: translateX(-16px) scaleY(1.3); opacity: .55; } }
+  .m-letadlo { transform-box: view-box; animation: m-letadlo 9s linear infinite; }
+  @keyframes m-letadlo { from { transform: translate(-10px, 40px); } to { transform: translate(100px, 18px); } }
+  .m-jiskra { transform-box: view-box; animation: m-jiskra 1.8s ease-in-out infinite; }
+  @keyframes m-jiskra { 0%, 100% { transform: scale(.2); opacity: 0; } 50% { transform: scale(1); opacity: 1; } }
+  .m-blesk { opacity: 0; animation: m-blesk 6s linear infinite; }
+  @keyframes m-blesk { 0%, 90%, 93%, 100% { opacity: 0; } 91%, 94% { opacity: .55; } }
+  .m-dest { animation: m-dest .55s linear infinite; }
+  @keyframes m-dest { to { transform: translate(-3px, 160px); } }
+  .m-pad { animation: m-pad 4s linear infinite; }
+  @keyframes m-pad { from { transform: translate(0, 0) rotate(0); opacity: 0; } 10% { opacity: 1; } to { transform: translate(var(--x), 175px) rotate(260deg); opacity: .6; } }
+  .m-balon { transform-box: view-box; animation: m-balon 6s linear infinite; }
+  @keyframes m-balon { from { transform: translate(0, 0); } 50% { transform: translate(4px, -100px); } to { transform: translate(-2px, -200px); } }
+  .m-zem { animation: m-zem .5s linear infinite; }
+  @keyframes m-zem { to { transform: translateX(-24px); } }
+  .m-toc { transform-box: view-box; animation: m-toc .9s linear infinite; }
+  @keyframes m-toc { to { transform: rotate(360deg); } }
+  .m-ostrost { animation: m-ostrost 4s ease-in-out infinite alternate; }
+  @keyframes m-ostrost { 0%, 25% { filter: blur(2.2px); } 75%, 100% { filter: blur(0); } }
+
+  /* barevné scény (kombinace „světel") */
+  .sc-jantar { background: linear-gradient(165deg, #6b3410, #1a0f0a 70%); --sv1: #ffb347; --sv2: #ff5e3a; }
+  .sc-noc { background: linear-gradient(170deg, #12263f, #07090f 70%); --sv1: #3e8bff; --sv2: #b04cff; }
+  .sc-karmin { background: linear-gradient(160deg, #5a0d1c, #120508 70%); --sv1: #ff3b5c; --sv2: #ff9a3d; }
+  .sc-mata { background: linear-gradient(165deg, #0f3b34, #050f0d 70%); --sv1: #34e0b0; --sv2: #e8ff6b; }
+  .sc-fialka { background: linear-gradient(165deg, #2b1452, #0b0614 70%); --sv1: #c084fc; --sv2: #ff5fa2; }
+  .sc-led { background: linear-gradient(170deg, #1f3a4a, #070c10 70%); --sv1: #a5f3fc; --sv2: #ffd1a1; }
+
+  /* ---------- FAQ ---------- */
+  .faq details { border-bottom: 1px solid var(--color-line); }
+  .faq summary {
+    list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 1.5rem;
+    padding: 1.4rem 0; font-weight: 600; font-size: clamp(1.05rem, 1rem + 0.3vw, 1.25rem);
+  }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after {
+    content: ''; flex: none; width: 2.2rem; height: 2.2rem; border-radius: 99px; border: 1.5px solid var(--color-line-strong);
+    background: linear-gradient(currentColor, currentColor) center / 0.8rem 1.5px no-repeat, linear-gradient(currentColor, currentColor) center / 1.5px 0.8rem no-repeat;
+    transition: transform 0.35s var(--ease), background-color 0.2s;
+  }
+  .faq details[open] summary::after { transform: rotate(45deg); background-color: var(--color-rec); border-color: var(--color-rec); }
+  .faq details p { padding-bottom: 1.5rem; color: var(--color-ink-2); max-width: 48rem; }
+
+  /* ---------- formulář ---------- */
+  .field label, .field legend { display: block; font-weight: 600; font-size: 0.92rem; margin-bottom: 0.45rem; }
+  .field .hint { font-weight: 400; color: var(--color-muted); }
+  .input {
+    width: 100%; font: inherit; color: var(--color-ink);
+    background: rgb(255 255 255 / 0.04); border: 1.5px solid var(--color-line); border-radius: 0.8rem; padding: 0.85rem 1rem;
+    transition: border-color 0.2s, background-color 0.2s, box-shadow 0.2s;
+  }
+  .input::placeholder { color: var(--color-muted); }
+  .input:focus { outline: none; border-color: var(--color-rec); background: rgb(255 255 255 / 0.06); box-shadow: 0 0 0 4px rgb(255 59 47 / 0.15); }
+  textarea.input { min-height: 8.5rem; resize: vertical; }
+  .chip { position: relative; }
+  .chip input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .chip span { display: inline-block; padding: 0.55rem 1.05rem; border-radius: 99px; border: 1.5px solid var(--color-line-strong); font-weight: 500; font-size: 0.95rem; transition: all 0.2s; }
+  .chip input:checked + span { background: var(--color-ink); border-color: var(--color-ink); color: var(--color-black); }
+  .chip input:focus-visible + span { outline: 2px solid var(--color-amber); outline-offset: 2px; }
+
+  /* ---------- právní text ---------- */
+  .prose-legal h2 { font-family: var(--font-display); font-stretch: 75%; font-weight: 750; text-transform: uppercase; font-size: 2rem; line-height: 1; margin: 3rem 0 0.9rem; }
+  .prose-legal p, .prose-legal ul { margin-bottom: 1rem; color: var(--color-ink-2); }
+  .prose-legal ul { list-style: disc; padding-left: 1.3rem; }
+  .prose-legal a { color: var(--color-amber); text-decoration: underline; }
+
+  /* ---------- mobilní lišta ---------- */
+  .sticky-cta { position: fixed; inset: auto 0.75rem 0.75rem; z-index: 60; display: none; }
+  @media (max-width: 767px) {
+    .sticky-cta { display: block; }
+    .sticky-cta .btn { width: 100%; }
+    body { padding-bottom: 4.75rem; }
+  }
+}
