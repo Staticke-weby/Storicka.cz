@@ -1,12 +1,10 @@
 // Shorts z našeho YouTube kanálu, jak je při sestavení stáhl scripts/youtube-shorts.mjs.
 // Soubor nemusí existovat (čerstvý klon, kanál bez videí) — pak prázdný seznam.
-import { readFileSync } from 'node:fs';
+// Pozor: nečíst přes readFileSync s cestou podle import.meta.url — po sestavení leží kód jinde
+// a soubor by se nenašel (web by tiše vyšel bez videí). import.meta.glob ho zabalí do buildu.
+const soubory = import.meta.glob('../data/shorts.json', { eager: true, import: 'default' });
 
 export function nactiShorts() {
-  try {
-    const data = JSON.parse(readFileSync(new URL('../data/shorts.json', import.meta.url), 'utf8'));
-    return Array.isArray(data) ? data : [];
-  } catch {
-    return [];
-  }
+  const data = Object.values(soubory)[0];
+  return Array.isArray(data) ? data : [];
 }
