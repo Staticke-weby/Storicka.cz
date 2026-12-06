@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Ukazka from '../components/Ukazka.astro';
 import Poptavka from '../components/Poptavka.astro';
-import { CENY, PROFILY, PRISPEVKY, cenaZaVideo, kc } from '../lib/site.mjs';
+import { CENY, PROFILY, PRISPEVKY, ZNACKA, cenaZaVideo, kc } from '../lib/site.mjs';
 import { nactiShorts } from '../lib/shorts.mjs';
 
 // Skutečné shorts z kanálu (stažené při buildu). Ukázky: ručně vybrané PRISPEVKY mají přednost.
@@ -57,7 +57,7 @@ const balicky = CENY.balicky;
 
 <Base
   title="Storíčka.cz – Příběhy prodávají | Příběhová videa na sociální sítě"
-  description="Vytváříme příběhová stories videa pro Instagram, TikTok, Facebook i YouTube Shorts z minima podkladů. 3 videa za 3 000 Kč, 10 videí na měsíc za 5 000 Kč."
+  description="Série krátkých příběhových videí pro Instagram, TikTok, Facebook i YouTube Shorts z minima podkladů. 3 videa za 3 000 Kč, 10 videí za 5 000 Kč bez DPH."
 >
   <!-- ============ ÚVOD: hledáček kamery + stránka scénáře ============ -->
   <section class="hero relative isolate flex min-h-[100svh] items-center overflow-hidden pt-(--header-h)">
@@ -325,6 +325,22 @@ const balicky = CENY.balicky;
   </section>
 
   <Poptavka />
+
+  <script type="application/ld+json" set:html={JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    name: 'Příběhová videa pro sociální sítě',
+    serviceType: 'Tvorba krátkých příběhových videí (Reels, TikTok, Stories, YouTube Shorts)',
+    provider: { '@type': 'Organization', name: ZNACKA.nazev, url: ZNACKA.web },
+    areaServed: 'CZ',
+    offers: balicky.map((b) => ({
+      '@type': 'Offer',
+      name: `${b.nazev} – ${b.videi} videí`,
+      description: b.popis,
+      url: new URL('/#balicky', ZNACKA.web).href,
+      priceSpecification: { '@type': 'UnitPriceSpecification', price: b.cena, priceCurrency: 'CZK', valueAddedTaxIncluded: false },
+    })),
+  })} />
 
   <script type="application/ld+json" set:html={JSON.stringify({
     '@context': 'https://schema.org',

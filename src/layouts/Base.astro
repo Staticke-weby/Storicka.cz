@@ -6,7 +6,7 @@
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import { ZNACKA, KONTAKT, PROVOZOVATEL } from '../lib/site.mjs';
+import { ZNACKA, KONTAKT, PROVOZOVATEL, PROFILY } from '../lib/site.mjs';
 
 interface Props {
   title: string;
@@ -29,10 +29,20 @@ const organizace = {
   slogan: ZNACKA.motto,
   legalName: PROVOZOVATEL.nazev,
   url: ZNACKA.web,
-  logo: new URL('/favicon.svg', Astro.site).href,
+  logo: new URL('/logo.png', Astro.site).href,
+  image: ogImage,
   description: 'Příběhová stories videa pro sociální sítě z minima podkladů.',
+  identifier: { '@type': 'PropertyValue', propertyID: 'IČO', value: PROVOZOVATEL.ico },
   taxID: PROVOZOVATEL.dic,
   vatID: PROVOZOVATEL.dic,
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: PROVOZOVATEL.sidlo.split(',')[0].trim(),
+    postalCode: PROVOZOVATEL.sidlo.match(/\d{3} ?\d{2}/)?.[0],
+    addressLocality: PROVOZOVATEL.sidlo.split(',')[1].replace(/\d{3} ?\d{2}/, '').trim(),
+    addressCountry: 'CZ',
+  },
+  sameAs: PROFILY.map((p) => p.url).filter(Boolean),
   contactPoint: {
     '@type': 'ContactPoint',
     telephone: KONTAKT.telefon,
@@ -64,10 +74,19 @@ const organizace = {
     <meta property="og:locale" content="cs_CZ" />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Storíčka.cz – Příběhy prodávají. Série krátkých příběhových videí pro sociální sítě." />
     <meta property="og:site_name" content={ZNACKA.nazev} />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <script type="application/ld+json" set:html={JSON.stringify(organizace)} />
 
@@ -87,15 +106,17 @@ const organizace = {
             { rootMargin: '0px 0px -8% 0px' },
           );
           document.querySelectorAll('.reveal').forEach((el) => o.observe(el));
-          // Animace mimo obrazovku (klipy, stěna v úvodu, pásy) se pozastaví — šetří výkon telefonů.
+          // Animace mimo obrazovku (úvod, pásy, střižna) se pozastaví — šetří výkon telefonů.
           const p = new IntersectionObserver(
             (zaznamy) => zaznamy.forEach((z) => z.target.classList.toggle('stop', !z.isIntersecting)),
             { rootMargin: '200px 0px' },
           );
-          document.querySelectorAll('.klip, .hero, .pas, .strizna').forEach((el) => p.observe(el));
+          document.querySelectorAll('.hero, .pas, .strizna').forEach((el) => p.observe(el));
         });
       })();
     </script>
+    <!-- Měření návštěvnosti Umami (bez cookies, bez osobních údajů); počítá jen ostrou doménu, ne localhost. -->
+    <script defer src="https://navstevnost.pikapod.net/script.js" data-website-id="5ed08840-c7cf-4a6f-8902-5ad3549382c4" data-domains="www.storicka.cz,storicka.cz"></script>
   </head>
   <body>
     <a href="#obsah" class="skip-link">Přeskočit na obsah</a>

@@ -25,16 +25,15 @@ export const PROVOZOVATEL = {
 
 // Kde jsou ukázky naší tvorby. Zatím jen YouTube kanál (rozhodnutí 2026-12-06);
 // další síť stačí přidat sem. Prázdná adresa = „kanál spouštíme" bez odkazu.
-// TODO: doplnit adresu YouTube kanálu.
 export const PROFILY = [
-  { id: 'youtube', nazev: 'YouTube', url: '' },
+  { id: 'youtube', nazev: 'YouTube', url: 'https://www.youtube.com/@storicka_cz' },
 ];
 
 // Shorts z YouTube kanálu se načítají samy při sestavení webu (scripts/youtube-shorts.mjs).
 // Stačí vyplnit `kanalId` (začíná „UC…", najdete ho v YouTube Studiu → Nastavení → Kanál → Pokročilá nastavení).
 // Když je prázdné, skript zkusí ID zjistit z adresy kanálu v PROFILY.
 export const YOUTUBE = {
-  kanalId: '',
+  kanalId: 'UCeVpWOtMepw3FQ3j8ikdr_Q', // @storicka_cz
   /** Kolik nejnovějších shorts se načte (Ukázky jich ukážou 8). */
   pocet: 8,
 };
