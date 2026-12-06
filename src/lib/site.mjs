@@ -47,6 +47,10 @@ export const PRISPEVKY = [
 ];
 
 /** Z adresy příspěvku udělá adresu přehrávače pro <iframe>; neznámá adresa → null. */
+// Titulky vypnuté (cc_load_policy=0); enablejsapi=1 kvůli skriptu v Ukazka.astro, který po spuštění
+// vypne modul titulků i tehdy, když by je YouTube zapnul podle jazyka nebo nastavení diváka.
+const YT_PARAMETRY = 'autoplay=1&rel=0&cc_load_policy=0&enablejsapi=1';
+
 export function vlozeni(url) {
   let u;
   try { u = new URL(url); } catch { return null; }
@@ -59,10 +63,10 @@ export function vlozeni(url) {
     return { sit: 'TikTok', src: `https://www.tiktok.com/player/v1/${cesta[2]}?autoplay=1&rel=0` };
   }
   if (h === 'youtube.com' && cesta[0] === 'shorts' && cesta[1]) {
-    return { sit: 'YouTube', src: `https://www.youtube-nocookie.com/embed/${cesta[1]}?autoplay=1&rel=0` };
+    return { sit: 'YouTube', src: `https://www.youtube-nocookie.com/embed/${cesta[1]}?${YT_PARAMETRY}` };
   }
   if (h === 'youtu.be' && cesta[0]) {
-    return { sit: 'YouTube', src: `https://www.youtube-nocookie.com/embed/${cesta[0]}?autoplay=1&rel=0` };
+    return { sit: 'YouTube', src: `https://www.youtube-nocookie.com/embed/${cesta[0]}?${YT_PARAMETRY}` };
   }
   if (h === 'facebook.com' || h === 'fb.watch') {
     return { sit: 'Facebook', src: `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(url)}&show_text=false&autoplay=true` };

@@ -57,6 +57,23 @@ const v = vlozeni(url);
       f.title = b.getAttribute('aria-label') ?? 'Ukázkové video';
       b.parentElement?.querySelector('.ukazka__nahled')?.remove();
       b.replaceWith(f);
+      if (f.src.includes('enablejsapi=1')) bezTitulku(f);
     }),
   );
+
+  // YouTube zapne titulky podle jazyka nebo nastavení diváka i přes cc_load_policy=0.
+  // Modul titulků se načte až s přehráváním, proto příkaz pár sekund opakujeme.
+  // Divák si je může zapnout sám tlačítkem CC.
+  function bezTitulku(f: HTMLIFrameElement) {
+    const posli = (zprava: object) => f.contentWindow?.postMessage(JSON.stringify(zprava), '*');
+    f.addEventListener('load', () => {
+      posli({ event: 'listening', id: 1 });
+      [300, 1000, 2000, 3500, 5000, 8000].forEach((ms) =>
+        setTimeout(() => {
+          posli({ event: 'command', func: 'unloadModule', args: ['captions'] });
+          posli({ event: 'command', func: 'unloadModule', args: ['cc'] });
+        }, ms),
+      );
+    }, { once: true });
+  }
 </script>
