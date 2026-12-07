@@ -8,15 +8,15 @@ import { nactiShorts } from '../lib/shorts.mjs';
 // Skutečné shorts z kanálu (stažené při buildu). Ukázky: ručně vybrané PRISPEVKY mají přednost.
 const shorts = nactiShorts();
 const ukazky = PRISPEVKY.length > 0 ? PRISPEVKY : shorts.slice(0, 8);
-// Úvod: ukázka stránky scénáře (ilustrační — prodáváme příběh, ne techniku).
-const scenar = [
-  { typ: 'hlavicka', t: '1. INT. PEKÁRNA U MLÝNA – NOC' },
-  { typ: 'deni', t: '3:40. Celé město spí. Jen v jednom okně se svítí. Ruce v mouce, trouba se rozpaluje.' },
-  { typ: 'postava', t: 'PEKAŘ (mimo obraz)' },
-  { typ: 'replika', t: 'Recept je po dědovi. Osmdesát let ho nikdo nezměnil.' },
-  { typ: 'hlavicka', t: '2. EXT. PŘED PEKÁRNOU – RÁNO' },
-  { typ: 'deni', t: '7:15. Fronta až na chodník. Malá holka drží v ruce první rohlík.' },
-  { typ: 'titulek', t: 'Zítra vám prozradíme, co do něj dáváme.' },
+// Úvod: filmová klapka s nabídkou (skutečné údaje z ceníku, žádná ilustrace).
+const serie = CENY.balicky.find((b) => b.zvyraznit) ?? CENY.balicky[0];
+const klapka = [
+  { k: 'Produkce', v: 'Vaše firma', siroke: true },
+  { k: 'Série na měsíc', v: `${serie.videi} dílů` },
+  { k: 'Délka', v: `~${CENY.delkaVidea}` },
+  { k: 'Formát', v: '9 : 16' },
+  { k: 'Cena', v: `${kc(cenaZaVideo(serie))} / díl`, pozn: CENY.dph },
+  { k: 'Premiéra', v: 'Reels · TikTok · Shorts', siroke: true },
 ];
 
 const proc = [
@@ -27,7 +27,7 @@ const proc = [
 
 const kroky = [
   { t: 'Podklady', p: 'Pošlete pár vět o firmě, co chcete prodávat a odkaz na web nebo profil.' },
-  { t: 'Scénář', p: 'Navrhneme příběh celé série: postavy, zápletku, pointu i výzvu k akci. Vy schválíte.' },
+  { t: 'Scénář', p: 'Máte představu? Popište, kam by se příběh mohl ubírat. Jinak vymyslíme postavy, zápletku i pointu sami.' },
   { t: 'Výroba', p: 'Obraz, hlas, titulky i hudbu připravíme my. Každé video před předáním kontrolujeme.' },
   { t: 'Premiéra', p: 'Dostanete videa připravená ke zveřejnění. A mezitím chystáme další kapitolu.' },
 ];
@@ -42,12 +42,15 @@ const soubory = [
 
 
 const otazky = [
+  { q: 'Kolik stojí video na Instagram nebo TikTok?', a: `U nás ${kc(cenaZaVideo(CENY.balicky[1]))} až ${kc(cenaZaVideo(CENY.balicky[0]))} za video ${CENY.dph}, podle balíčku: ${CENY.balicky[0].videi} videa za ${kc(CENY.balicky[0].cena)}, ${CENY.balicky[1].videi} videí za ${kc(CENY.balicky[1].cena)}. V ceně je scénář, výroba a jedno kolo připomínek ke každému videu.` },
+  { q: 'Pro jaké firmy videa tvoříte?', a: 'Pro malé i větší firmy, živnostníky, obchody, e-shopy, řemeslníky a služby. Příběh se dá najít v každém oboru: v tom, jak práce vzniká, kdo za ní stojí, nebo co řeší vaši zákazníci.' },
   { q: 'Musím něco natáčet nebo stát před kamerou?', a: 'Ne. Videa vytvoříme z podkladů, které nám pošlete. Pokud chcete použít vlastní fotky nebo záběry, rádi je do příběhu zapracujeme, ale není to podmínka.' },
   { q: 'Jaké podklady potřebujete?', a: 'Opravdu minimum: pár vět o firmě a o tom, co chcete propagovat, odkaz na web nebo profil a logo. Zbytek doptáme v krátkém hovoru nebo e-mailem.' },
   { q: 'Pro které sítě jsou videa určená?', a: `Pro všechny, které hrají svislé video: Instagram (Reels a Stories), TikTok, Facebook a YouTube Shorts. Videa mají formát 9 : 16 a v průměru ${CENY.delkaVidea}.` },
   { q: 'Kdo videa zveřejňuje?', a: 'Vy, na svých profilech. Videa vám předáme jako hotové soubory připravené ke zveřejnění. U měsíční série k nim navrhneme i pořadí a termíny, aby příběh navazoval.' },
-  { q: 'Můžu do videí mluvit?', a: 'Ano. Každý scénář vám pošleme ke schválení ještě před výrobou a ke každému hotovému videu máte jedno kolo připomínek.' },
+  { q: 'Můžu do videí mluvit?', a: 'Ano. Pokud máte představu, popište nám, jakým směrem by se příběh mohl ubírat, a my z ní vyjdeme. Klidně ale můžete nechat celý příběh na nás. Ke každému hotovému videu pak máte jedno kolo připomínek.' },
   { q: 'Jak je to s označením obsahu vytvořeného AI?', a: 'Sociální sítě mají pro obsah vytvořený nebo upravený AI vlastní pravidla a štítky. U každé série vám řekneme, kdy a jak štítek použít.' },
+  { q: 'Kolik videí měsíčně zveřejňovat?', a: 'Pravidelnost je důležitější než počet. Měsíční série 10 videí vychází zhruba na 2 až 3 videa týdně, což je tempo, které se dá udržet dlouhodobě a na které si sledující zvyknou.' },
   { q: 'Je to předplatné?', a: 'Ne. Objednáváte vždy jeden balíček. Navazující příběh ale funguje nejlépe dlouhodobě, takže na další měsíc se dá plynule navázat.' },
   { q: 'Proč jsou ceny tak nízké?', a: 'Protože odpadá natáčení, štáb i střih v klasickém studiu. Čas věnujeme tomu, na čem záleží nejvíc: příběhu a kontrole výsledku.' },
 ];
@@ -56,10 +59,10 @@ const balicky = CENY.balicky;
 ---
 
 <Base
-  title="Storíčka.cz – Příběhy prodávají | Příběhová videa na sociální sítě"
-  description="Série krátkých příběhových videí pro Instagram, TikTok, Facebook i YouTube Shorts z minima podkladů. 3 videa za 3 000 Kč, 10 videí za 5 000 Kč bez DPH."
+  title="Tvorba videí na sociální sítě pro firmy | Reels, TikTok | Storíčka.cz"
+  description={`Tvorba krátkých videí na sociální sítě pro firmy: Instagram Reels, TikTok, Facebook i YouTube Shorts. Scénář i výroba z minima podkladů, od ${kc(cenaZaVideo(balicky[1]))} za video ${CENY.dph}.`}
 >
-  <!-- ============ ÚVOD: hledáček kamery + stránka scénáře ============ -->
+  <!-- ============ ÚVOD: hledáček kamery + filmová klapka ============ -->
   <section class="hero relative isolate flex min-h-[100svh] items-center overflow-hidden pt-(--header-h)">
     <div class="hledacek" aria-hidden="true">
       <i class="roh roh--lh"></i><i class="roh roh--ph"></i><i class="roh roh--ld"></i><i class="roh roh--pd"></i>
@@ -71,26 +74,34 @@ const balicky = CENY.balicky;
     <div class="wrap relative grid w-full gap-14 py-16 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
       <div>
         <p class="scena"><b>REC</b> <span id="casovy-kod">00:00:00:00</span></p>
-        <h1 class="display h-xxl mt-6">
-          Příběhy<br /><span class="rec">prodávají.</span>
+        <h1 class="mt-6">
+          <span class="h1-nad">Tvorba videí na sociální sítě pro firmy</span><span class="sr-only">: </span>
+          <span class="display h-xxl mt-4 block">Příběhy<br /><span class="rec">prodávají.</span></span>
         </h1>
         <p class="lead mt-8 max-w-xl">
-          Lidé si nepamatují slevy. Pamatují si příběhy. Vytvoříme vám sérii krátkých videí pro sociální sítě,
-          která zákazníky zastaví při scrollování a dovedou až k nákupu či požadované akci.
+          Lidé si nepamatují slevy. Pamatují si příběhy. Vytvoříme vám sérii krátkých videí pro Instagram Reels,
+          TikTok, Facebook i YouTube Shorts, která zákazníky zastaví při scrollování a dovedou až k nákupu či požadované akci.
         </p>
         <div class="mt-10 flex flex-wrap gap-3">
           <a href="#poptavka" class="btn btn-rec">Chci příběhy pro svou firmu</a>
           <a href="#balicky" class="btn btn-line">Od {kc(cenaZaVideo(balicky[1]))} za video</a>
         </div>
+        <p class="fakta">{serie.videi} dílů / měsíc <i></i> ~{CENY.delkaVidea} <i></i> 9 : 16 <i></i> Reels · TikTok · Shorts</p>
       </div>
 
-      <figure class="scenar" aria-label="Ilustrační ukázka scénáře">
-        <figcaption class="scenar__hlava">
-          <span>Scénář · ilustrační</span><span>Str. 1</span>
-        </figcaption>
-        <div class="scenar__text">
-          {scenar.map((r) => <p class={`sc-${r.typ}`}>{r.typ === 'titulek' ? <span class="titulek">{r.t}</span> : r.t}</p>)}
-        </div>
+      <!-- Klapka: co dostanete, v jazyce natáčení. Jen na počítači; na mobilu by odsouvala obsah. -->
+      <figure class="klapka" aria-label="Co dostanete">
+        <div class="klapka__lata klapka__lata--horni" aria-hidden="true"></div>
+        <div class="klapka__lata" aria-hidden="true"></div>
+        <dl class="klapka__deska">
+          {klapka.map((p) => (
+            <div class:list={['klapka__pole', p.siroke && 'klapka__pole--siroke']}>
+              <dt>{p.k}</dt>
+              <dd>{p.v}{p.pozn && <small>{p.pozn}</small>}</dd>
+            </div>
+          ))}
+        </dl>
+        <figcaption class="klapka__pata"><span>Příběh vymyslíme za vás</span><span class="text-rec">● Take 01</span></figcaption>
       </figure>
     </div>
   </section>
@@ -109,13 +120,13 @@ const balicky = CENY.balicky;
     <div class="wrap">
       <div class="grid gap-10 lg:grid-cols-[1.4fr_1fr] lg:items-end">
         <div class="reveal">
-          <p class="scena"><b>Scéna 01</b> Ukázky</p>
+          <p class="scena"><b>Scéna 01</b> Ukázky videí</p>
           <h2 class="display h-xl mt-6">Líbí se vám, co tvoříme? <span class="rec">Uděláme to i&nbsp;vám.</span></h2>
         </div>
         <div class="reveal">
           <p class="lead">
-            Naše videa nejsou ve vitríně. Žijí na našem YouTube kanálu a hledají si diváky samy, stejně jako je
-            budou hledat ta vaše. Když vás některé zastavilo při scrollování, zastaví i vaše zákazníky.
+            Tohle jsou skutečná videa, která jsme vytvořili a zveřejnili na našem YouTube kanálu. Pusťte si
+            některé: když zastaví vás, zastaví i vaše zákazníky.
           </p>
         </div>
       </div>
@@ -159,7 +170,7 @@ const balicky = CENY.balicky;
   <section class="section bg-screen">
     <div class="wrap">
       <div class="reveal">
-        <p class="scena"><b>Scéna 02</b> Proč příběh</p>
+        <p class="scena"><b>Scéna 02</b> Proč příběhová videa</p>
         <h2 class="display h-xl mt-6">Reklamu lidé přeskočí. <span class="obrys">Příběh dokoukají.</span></h2>
       </div>
       <ol class="mt-16 border-t border-line">
@@ -181,7 +192,7 @@ const balicky = CENY.balicky;
     <div class="wrap">
       <div class="grid gap-10 lg:grid-cols-[1.4fr_1fr] lg:items-end">
         <div class="reveal">
-          <p class="scena"><b>Scéna 03</b> Jak to funguje</p>
+          <p class="scena"><b>Scéna 03</b> Jak tvoříme videa</p>
           <h2 class="display h-xl mt-6">Od pár vět k <span class="rec">hotové sérii.</span></h2>
         </div>
         <p class="lead reveal">Nic nenatáčíte, nepíšete ani nestříháte. Řekněte nám, co prodáváte. Příběh, scénář i výrobu obstaráme my.</p>
@@ -245,7 +256,7 @@ const balicky = CENY.balicky;
   <section id="balicky" class="section bg-screen">
     <div class="wrap">
       <div class="reveal text-center">
-        <p class="scena"><b>Scéna 04</b> Ceník</p>
+        <p class="scena"><b>Scéna 04</b> Ceník tvorby videí</p>
         <h2 class="display h-xl mt-6">Jednoduché ceny.<br /><span class="obrys">Žádné překvapení.</span></h2>
         <p class="lead mx-auto mt-6 max-w-2xl">Průměrná délka videa je {CENY.delkaVidea}. Začněte ochutnávkou, nebo rovnou celým měsícem příběhů.</p>
       </div>
@@ -309,7 +320,7 @@ const balicky = CENY.balicky;
   <section id="otazky" class="section">
     <div class="wrap grid gap-12 lg:grid-cols-[1fr_1.6fr]">
       <div class="reveal">
-        <p class="scena"><b>Scéna 05</b> Otázky</p>
+        <p class="scena"><b>Scéna 05</b> Časté otázky</p>
         <h2 class="display h-xl mt-6">Na co se <span class="rec">ptáte.</span></h2>
         <p class="mt-6 text-ink-2">Nenašli jste odpověď? <a href="#poptavka" class="text-ink underline hover:text-amber">Zeptejte se nás.</a></p>
       </div>
@@ -329,7 +340,7 @@ const balicky = CENY.balicky;
   <script type="application/ld+json" set:html={JSON.stringify({
     '@context': 'https://schema.org',
     '@type': 'Service',
-    name: 'Příběhová videa pro sociální sítě',
+    name: 'Tvorba videí na sociální sítě pro firmy',
     serviceType: 'Tvorba krátkých příběhových videí (Reels, TikTok, Stories, YouTube Shorts)',
     provider: { '@type': 'Organization', name: ZNACKA.nazev, url: ZNACKA.web },
     areaServed: 'CZ',
@@ -384,25 +395,45 @@ const balicky = CENY.balicky;
   .hud--ld { left: 3.5rem; bottom: 0.9rem; }
   .hud--pd { right: 3.5rem; bottom: 0.9rem; }
 
-  /* ----- úvod: stránka scénáře ----- */
-  .scenar {
-    position: relative; max-width: 30rem; justify-self: end;
-    border: 1px solid var(--color-line); border-radius: 1.25rem; background: var(--color-screen);
+  /* řádek nad heslem: hledaný výraz jako součást nadpisu, vizuálně jen popisek */
+  .h1-nad { display: block; font-family: var(--font-mono); font-size: clamp(0.8rem, 0.7rem + 0.4vw, 1rem); font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-amber); }
+
+  /* ----- úvod: filmová klapka ----- */
+  .klapka { position: relative; width: 100%; max-width: 30rem; justify-self: end; padding-top: 1.1rem; }
+  .klapka__lata {
+    height: 2.6rem; border-radius: 0.5rem 0.5rem 0 0;
+    background: repeating-linear-gradient(-55deg, var(--color-ink) 0 1.6rem, var(--color-black) 1.6rem 3.2rem);
+    box-shadow: inset 0 0 0 2px var(--color-ink);
+  }
+  /* horní lať je pootevřená — klapka těsně před záběrem (staticky) */
+  .klapka__lata--horni {
+    position: absolute; top: 0; left: 0; right: 0; border-radius: 0.5rem;
+    transform-origin: 0.6rem 100%; transform: rotate(-9deg);
+    background: repeating-linear-gradient(55deg, var(--color-ink) 0 1.6rem, var(--color-black) 1.6rem 3.2rem);
+  }
+  .klapka__deska {
+    display: grid; grid-template-columns: 1fr 1fr; margin: 0;
+    border: 2px solid var(--color-ink); border-top: 0; background: var(--color-screen);
     box-shadow: 0 40px 80px -30px rgb(0 0 0 / 0.8);
   }
-  .scenar__hlava {
-    display: flex; justify-content: space-between; padding: 0.9rem 1.4rem; border-bottom: 1px solid var(--color-line);
-    font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-muted);
+  .klapka__pole { padding: 0.85rem 1.1rem 1rem; border-top: 1px solid rgb(244 241 234 / 0.28); }
+  .klapka__pole:nth-child(even) { border-left: 1px solid rgb(244 241 234 / 0.28); }
+  .klapka__pole--siroke { grid-column: 1 / -1; border-left: 0 !important; }
+  .klapka__pole:first-child { border-top: 0; }
+  .klapka dt { font-family: var(--font-mono); font-size: 0.66rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--color-muted); }
+  .klapka dd { margin: 0.3rem 0 0; font-family: var(--font-display); font-stretch: 75%; font-weight: 720; text-transform: uppercase; font-size: clamp(1.35rem, 1rem + 0.9vw, 1.9rem); line-height: 1.05; color: var(--color-ink); }
+  .klapka dd small { display: block; margin-top: 0.2rem; font-family: var(--font-mono); font-size: 0.62rem; font-weight: 400; letter-spacing: 0.14em; color: var(--color-muted); }
+  .klapka__pole:first-child dd { color: var(--color-amber); }
+  .klapka__pata {
+    display: flex; justify-content: space-between; gap: 1rem; padding: 0.75rem 1.1rem;
+    border: 2px solid var(--color-ink); border-top: 1px solid rgb(244 241 234 / 0.28); border-radius: 0 0 0.75rem 0.75rem;
+    background: var(--color-screen); font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-ink-2);
   }
-  .scenar__text { padding: 1.6rem 1.6rem 1.9rem; font-family: var(--font-mono); font-size: 0.86rem; line-height: 1.6; color: var(--color-ink-2); }
-  .scenar__text p + p { margin-top: 0.85rem; }
-  .scenar__text .sc-hlavicka { color: var(--color-ink); font-weight: 600; letter-spacing: 0.04em; }
-  .scenar__text .sc-hlavicka:not(:first-child) { margin-top: 1.6rem; }
-  .scenar__text .sc-postava { margin-left: 30%; margin-bottom: -0.6rem; color: var(--color-ink); letter-spacing: 0.06em; }
-  .scenar__text .sc-replika { margin-inline: 14% 8%; }
-  .scenar__text .sc-titulek { margin-top: 1.6rem; text-align: center; font-family: var(--font-sans); font-size: 1rem; }
+  .fakta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.75rem; margin-top: 1.75rem; font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-muted); }
+  .fakta i { width: 0.35rem; height: 0.35rem; border-radius: 99px; background: var(--color-rec); }
+  @media (min-width: 1024px) { .fakta { display: none; } }
   @media (max-width: 1023px) {
-    .scenar { justify-self: start; }
+    .klapka { display: none; }
     .hud--ld, .hud--pd { display: none; }
   }
 
