@@ -1,11 +1,20 @@
 ---
 /**
- * Předloha obrázku pro sdílení (1200×630) ve stylu úvodu webu: hledáček kamery + stránka scénáře.
+ * Předloha obrázku pro sdílení (1200×630) ve stylu úvodu webu: hledáček kamery + filmová klapka s údaji z ceníku.
  * Není v sitemapě a má noindex. Vykreslení: npm run build, npx astro preview --port 4322, node scripts/og/vykreslit.mjs
  */
 import '../styles/global.css';
-import { ZNACKA, CENY } from '../lib/site.mjs';
+import { ZNACKA, CENY, kc, cenaZaVideo } from '../lib/site.mjs';
 const web = ZNACKA.web.replace(/^https?:\/\//, '');
+const serie = CENY.balicky.find((b) => b.zvyraznit) ?? CENY.balicky[0];
+const klapka = [
+  { k: 'Produkce', v: 'Vaše firma', siroke: true },
+  { k: 'Série na měsíc', v: `${serie.videi} dílů` },
+  { k: 'Délka', v: `~${CENY.delkaVidea}` },
+  { k: 'Formát', v: '9 : 16' },
+  { k: 'Cena', v: `${kc(cenaZaVideo(serie))} / díl`, pozn: CENY.dph },
+  { k: 'Premiéra', v: 'Reels · TikTok · Shorts', siroke: true },
+];
 ---
 
 <!doctype html>
@@ -30,27 +39,30 @@ const web = ZNACKA.web.replace(/^https?:\/\//, '');
       .roh--ld { left: 28px; bottom: 28px; border-left-width: 2px; border-bottom-width: 2px; }
       .roh--pd { right: 28px; bottom: 28px; border-right-width: 2px; border-bottom-width: 2px; }
       .hud { position: absolute; font-family: var(--font-mono); font-size: 14px; letter-spacing: 0.16em; text-transform: uppercase; color: rgb(244 241 234 / 0.42); }
-      .hud--ph { right: 80px; top: 40px; }
+      .hud--ph { right: 80px; bottom: 40px; }
       .hud--ld { left: 80px; bottom: 40px; color: var(--color-amber); }
       .logo { position: absolute; left: 80px; top: 74px; display: flex; align-items: center; gap: 12px; font-family: var(--font-display); font-weight: 780; font-stretch: 75%; text-transform: uppercase; font-size: 34px; color: var(--color-ink); }
       .logo i { width: 15px; height: 15px; border-radius: 99px; background: var(--color-rec); box-shadow: 0 0 16px var(--color-rec); }
       .logo em { font-style: normal; color: var(--color-muted); }
       h1 { position: absolute; left: 80px; top: 170px; margin: 0; font-size: 142px; }
       .pod { position: absolute; left: 80px; top: 470px; margin: 0; font-size: 25px; color: var(--color-ink-2); max-width: 660px; line-height: 1.35; }
-      .scenar {
-        position: absolute; right: 80px; top: 118px; width: 330px; transform: rotate(2deg);
-        border: 1px solid var(--color-line); border-radius: 18px; background: var(--color-screen);
-        box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.85);
-        font-family: var(--font-mono); font-size: 14px; line-height: 1.55; color: var(--color-ink-2);
-      }
-      .scenar__hlava { display: flex; justify-content: space-between; padding: 12px 18px; border-bottom: 1px solid var(--color-line); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-muted); }
-      .scenar__text { padding: 18px 20px 22px; }
-      .scenar__text p { margin: 0; }
-      .scenar__text p + p { margin-top: 10px; }
-      .h { color: var(--color-ink); font-weight: 600; }
-      .postava { margin-left: 28% !important; color: var(--color-ink); margin-bottom: -6px; }
-      .replika { margin-inline: 12% 4% !important; }
-      .tit { margin-top: 18px !important; text-align: center; font-family: var(--font-sans); font-size: 16px; }
+      .klapka { position: absolute; right: 80px; top: 96px; width: 380px; padding-top: 18px; }
+      .lata { height: 40px; border-radius: 7px 7px 0 0; box-shadow: inset 0 0 0 2px var(--color-ink);
+        background: repeating-linear-gradient(-55deg, var(--color-ink) 0 24px, var(--color-black) 24px 48px); }
+      .lata--horni { position: absolute; top: 0; left: 0; right: 0; border-radius: 7px; transform-origin: 9px 100%; transform: rotate(-9deg);
+        background: repeating-linear-gradient(55deg, var(--color-ink) 0 24px, var(--color-black) 24px 48px); }
+      dl { display: grid; grid-template-columns: 1fr 1fr; margin: 0; border: 2px solid var(--color-ink); border-top: 0; background: var(--color-screen); }
+      .pole { padding: 12px 16px 14px; border-top: 1px solid rgb(244 241 234 / 0.28); }
+      .pole:nth-child(even) { border-left: 1px solid rgb(244 241 234 / 0.28); }
+      .pole--siroke { grid-column: 1 / -1; border-left: 0 !important; }
+      .pole:first-child { border-top: 0; }
+      dt { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--color-muted); }
+      dd { margin: 5px 0 0; font-family: var(--font-display); font-stretch: 75%; font-weight: 720; text-transform: uppercase; font-size: 28px; line-height: 1.05; color: var(--color-ink); }
+      dd small { display: block; margin-top: 3px; font-family: var(--font-mono); font-size: 10px; font-weight: 400; letter-spacing: 0.14em; color: var(--color-muted); }
+      .pole:first-child dd { color: var(--color-amber); }
+      .pata { display: flex; justify-content: space-between; padding: 10px 16px; border: 2px solid var(--color-ink); border-top: 1px solid rgb(244 241 234 / 0.28);
+        border-radius: 0 0 11px 11px; background: var(--color-screen); font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-ink-2); }
+      .pata b { font-weight: 400; color: var(--color-rec); }
     </style>
   </head>
   <body>
@@ -61,16 +73,19 @@ const web = ZNACKA.web.replace(/^https?:\/\//, '');
       <div class="logo"><i></i><span>Storíčka<em>.cz</em></span></div>
       <h1 class="display">Příběhy<br /><span class="rec">prodávají.</span></h1>
       <p class="pod">Série krátkých příběhových videí pro sociální sítě vaší firmy.</p>
-      <div class="scenar">
-        <div class="scenar__hlava"><span>Scénář · díl 1</span><span>Str. 1</span></div>
-        <div class="scenar__text">
-          <p class="h">1. INT. PEKÁRNA – NOC</p>
-          <p>3:40. Celé město spí. Jen v jednom okně se svítí.</p>
-          <p class="postava">PEKAŘ</p>
-          <p class="replika">Recept je po dědovi. Osmdesát let.</p>
-          <p class="tit"><span class="titulek">Pokračování zítra →</span></p>
-        </div>
-      </div>
+      <figure class="klapka" style="margin:0">
+        <div class="lata lata--horni"></div>
+        <div class="lata"></div>
+        <dl>
+          {klapka.map((p) => (
+            <div class:list={['pole', p.siroke && 'pole--siroke']}>
+              <dt>{p.k}</dt>
+              <dd>{p.v}{p.pozn && <small>{p.pozn}</small>}</dd>
+            </div>
+          ))}
+        </dl>
+        <figcaption class="pata"><span>Příběh vymyslíme za vás</span><b>● Take 01</b></figcaption>
+      </figure>
     </div>
   </body>
 </html>
