@@ -36,7 +36,9 @@ const web = ZNACKA.web.replace(/^https?:\/\//, '');
       .obsah { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
       .rec { display: flex; align-items: center; gap: 16px; font-family: var(--font-mono); font-size: 26px; letter-spacing: 0.16em; color: var(--color-muted); text-transform: uppercase; }
       .rec b { color: var(--color-ink); font-weight: 600; }
-      .rec i { width: 18px; height: 18px; border-radius: 99px; background: var(--color-rec); box-shadow: 0 0 22px var(--color-rec); }
+      .rec img { width: 64px; height: 64px; }
+      .rec span { font-family: var(--font-display); font-weight: 780; font-stretch: 75%; font-size: 52px; letter-spacing: 0.01em; color: var(--color-ink); }
+      .rec em { font-style: normal; color: var(--color-muted); }
       h1 { margin: 26px 0 0; font-size: 176px; line-height: 0.9; white-space: nowrap; }
       h1 .cervena { color: var(--color-rec); }
       .pod { margin-top: 34px; display: flex; align-items: center; gap: 22px; font-size: 34px; color: var(--color-ink-2); }
@@ -54,7 +56,7 @@ const web = ZNACKA.web.replace(/^https?:\/\//, '');
       <div class="zona">
         <i class="roh roh--lh"></i><i class="roh roh--ph"></i><i class="roh roh--ld"></i><i class="roh roh--pd"></i>
         <div class="obsah">
-          <p class="rec"><i></i><b>REC</b> Storíčka.cz</p>
+          <p class="rec"><img src="/ikona.svg" alt="" /><span>Storíčka<em>.cz</em></span></p>
           <h1 class="display">Příběhy <span class="cervena">prodávají.</span></h1>
           <p class="pod">Krátká příběhová videa pro firmy <i></i> Reels · TikTok · Shorts <i></i> <b>{web}</b></p>
         </div>

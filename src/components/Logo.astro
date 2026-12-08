@@ -1,15 +1,15 @@
 ---
-/** Slovní značka Storíčka.cz: tečka nahrávání + úzké verzálky. */
+/** Logo Storíčka.cz: ikona „S.“ (public/ikona.svg z npm run logo) + název úzkými verzálkami. */
 interface Props { class?: string }
 const { class: cls = '' } = Astro.props;
 ---
 
 <span class:list={['logo inline-flex items-center gap-2.5 leading-none', cls]}>
-  <span class="logo__rec" aria-hidden="true"></span>
+  <img src="/ikona.svg" alt="" width="34" height="34" class="logo__ikona" />
   <span class="logo__txt">Storíčka<span class="text-muted">.cz</span></span>
 </span>
 
 <style>
-  .logo__rec { width: 0.8rem; height: 0.8rem; border-radius: 99px; background: var(--color-rec); box-shadow: 0 0 14px var(--color-rec); }
+  .logo__ikona { width: 2.1rem; height: 2.1rem; flex: none; }
   .logo__txt { font-family: var(--font-display); font-weight: 780; font-stretch: 75%; text-transform: uppercase; font-size: 1.6rem; letter-spacing: 0.01em; }
 </style>
