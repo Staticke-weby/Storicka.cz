@@ -25,7 +25,9 @@ const ogImage = new URL('/og-image.png', Astro.site).href;
 const organizace = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
+  '@id': new URL('/#organizace', Astro.site).href,
   name: ZNACKA.nazev,
+  alternateName: ZNACKA.jineNazvy,
   slogan: ZNACKA.motto,
   legalName: PROVOZOVATEL.nazev,
   url: ZNACKA.web,
@@ -51,6 +53,17 @@ const organizace = {
     areaServed: 'CZ',
     availableLanguage: ['cs'],
   },
+};
+
+// Celý web jako entita: Google z ní bere název webu zobrazený ve výsledcích.
+const web = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: ZNACKA.nazev,
+  alternateName: ZNACKA.jineNazvy,
+  url: new URL('/', Astro.site).href,
+  inLanguage: 'cs',
+  publisher: { '@id': organizace['@id'] },
 };
 ---
 
@@ -89,6 +102,7 @@ const organizace = {
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="sitemap" href="/sitemap.xml" />
     <script type="application/ld+json" set:html={JSON.stringify(organizace)} />
+    <script type="application/ld+json" set:html={JSON.stringify(web)} />
 
     <script is:inline>
       // Prvky s třídou .reveal se jednou vynoří, když dojedou do zorného pole.

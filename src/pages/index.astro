@@ -42,11 +42,13 @@ const soubory = [
 
 
 const otazky = [
+  { q: 'Co je storíčko?', a: `Tak říkáme jednomu našemu videu: krátký příběh pro sociální sítě, svislý (9 : 16) a v průměru ${CENY.delkaVidea} dlouhý. Každé storíčko má postavu, zápletku a pointu, často i pokračování. Několik storíček za sebou tvoří sérii.` },
   { q: 'Kolik stojí video na Instagram nebo TikTok?', a: `U nás ${kc(cenaZaVideo(CENY.balicky[1]))} až ${kc(cenaZaVideo(CENY.balicky[0]))} za video ${CENY.dph}, podle balíčku: ${CENY.balicky[0].videi} videa za ${kc(CENY.balicky[0].cena)}, ${CENY.balicky[1].videi} videí za ${kc(CENY.balicky[1].cena)}. V ceně je scénář, výroba a jedno kolo připomínek ke každému videu.` },
   { q: 'Pro jaké firmy videa tvoříte?', a: 'Pro malé i větší firmy, živnostníky, obchody, e-shopy, řemeslníky a služby. Příběh se dá najít v každém oboru: v tom, jak práce vzniká, kdo za ní stojí, nebo co řeší vaši zákazníci.' },
   { q: 'Musím něco natáčet nebo stát před kamerou?', a: 'Ne. Videa vytvoříme z podkladů, které nám pošlete. Pokud chcete použít vlastní fotky nebo záběry, rádi je do příběhu zapracujeme, ale není to podmínka.' },
   { q: 'Jaké podklady potřebujete?', a: 'Opravdu minimum: pár vět o firmě a o tom, co chcete propagovat, odkaz na web nebo profil a logo. Zbytek doptáme v krátkém hovoru nebo e-mailem.' },
   { q: 'Pro které sítě jsou videa určená?', a: `Pro všechny, které hrají svislé video: Instagram (Reels a Stories), TikTok, Facebook a YouTube Shorts. Videa mají formát 9 : 16 a v průměru ${CENY.delkaVidea}.` },
+  { q: 'Co jsou stories a kam se hodí vaše videa?', a: 'Stories jsou svislá videa a fotky na Instagramu a Facebooku, které po 24 hodinách zmizí. Reels, TikTok a YouTube Shorts zůstávají na profilu natrvalo. Naše videa mají formát 9 : 16, takže fungují ve všech těchto formátech. A slovo storíčko vzniklo právě ze „story“.' },
   { q: 'Kdo videa zveřejňuje?', a: 'Vy, na svých profilech. Videa vám předáme jako hotové soubory připravené ke zveřejnění. U měsíční série k nim navrhneme i pořadí a termíny, aby příběh navazoval.' },
   { q: 'Můžu do videí mluvit?', a: 'Ano. Pokud máte představu, popište nám, jakým směrem by se příběh mohl ubírat, a my z ní vyjdeme. Klidně ale můžete nechat celý příběh na nás. Ke každému hotovému videu pak máte jedno kolo připomínek.' },
   { q: 'Jak je to s označením obsahu vytvořeného AI?', a: 'Sociální sítě mají pro obsah vytvořený nebo upravený AI vlastní pravidla a štítky. U každé série vám řekneme, kdy a jak štítek použít.' },
@@ -60,7 +62,7 @@ const balicky = CENY.balicky;
 
 <Base
   title="Tvorba videí na sociální sítě pro firmy | Reels, TikTok | Storíčka.cz"
-  description={`Tvorba krátkých videí na sociální sítě pro firmy: Instagram Reels, TikTok, Facebook i YouTube Shorts. Scénář i výroba z minima podkladů, od ${kc(cenaZaVideo(balicky[1]))} za video ${CENY.dph}.`}
+  description={`Tvorba krátkých videí na sociální sítě pro firmy: Instagram Reels a Stories, TikTok, Facebook i YouTube Shorts. Scénář i výroba z minima podkladů, od ${kc(cenaZaVideo(balicky[1]))} za video ${CENY.dph}.`}
 >
   <!-- ============ ÚVOD: hledáček kamery + filmová klapka ============ -->
   <section class="hero relative isolate flex min-h-[100svh] items-center overflow-hidden pt-(--header-h)">
@@ -79,8 +81,8 @@ const balicky = CENY.balicky;
           <span class="display h-xxl mt-4 block">Příběhy<br /><span class="rec">prodávají.</span></span>
         </h1>
         <p class="lead mt-8 max-w-xl">
-          Lidé si nepamatují slevy. Pamatují si příběhy. Vytvoříme vám sérii krátkých videí pro Instagram Reels,
-          TikTok, Facebook i YouTube Shorts, která zákazníky zastaví při scrollování a dovedou až k nákupu či požadované akci.
+          Lidé si nepamatují slevy. Pamatují si příběhy. Vytvoříme vám sérii krátkých videí pro Instagram Reels
+          a Stories, TikTok, Facebook i YouTube Shorts, která zákazníky zastaví při scrollování a dovedou až k nákupu či požadované akci.
         </p>
         <div class="mt-10 flex flex-wrap gap-3">
           <a href="#poptavka" class="btn btn-rec">Chci příběhy pro svou firmu</a>
@@ -172,6 +174,7 @@ const balicky = CENY.balicky;
       <div class="reveal">
         <p class="scena"><b>Scéna 02</b> Proč příběhová videa</p>
         <h2 class="display h-xl mt-6">Reklamu lidé přeskočí. <span class="obrys">Příběh dokoukají.</span></h2>
+        <p class="lead mt-6 max-w-2xl">Stories a krátká videa pro firmy fungují jinak než klasická reklama. Rozhoduje první vteřina a důvod dokoukat až do konce.</p>
       </div>
       <ol class="mt-16 border-t border-line">
         {
@@ -258,7 +261,7 @@ const balicky = CENY.balicky;
       <div class="reveal text-center">
         <p class="scena"><b>Scéna 04</b> Ceník tvorby videí</p>
         <h2 class="display h-xl mt-6">Jednoduché ceny.<br /><span class="obrys">Žádné překvapení.</span></h2>
-        <p class="lead mx-auto mt-6 max-w-2xl">Průměrná délka videa je {CENY.delkaVidea}. Začněte ochutnávkou, nebo rovnou celým měsícem příběhů.</p>
+        <p class="lead mx-auto mt-6 max-w-2xl">Jedno storíčko má v průměru {CENY.delkaVidea}. Začněte ochutnávkou, nebo rovnou celým měsícem příběhů.</p>
       </div>
 
       <div class="mx-auto mt-16 grid max-w-5xl gap-6 md:grid-cols-2">

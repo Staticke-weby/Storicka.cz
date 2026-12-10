@@ -5,6 +5,8 @@ export const ZNACKA = {
   nazev: 'Storíčka.cz',
   motto: 'Příběhy prodávají',
   web: 'https://www.storicka.cz',
+  /** Jiné podoby názvu, jak je lidé píšou do vyhledávače (strukturovaná data: alternateName). */
+  jineNazvy: ['Storíčka', 'Storicka', 'Storicka.cz', 'Storíčko'],
 };
 
 export const KONTAKT = {
